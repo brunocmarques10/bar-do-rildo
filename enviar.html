@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Enviar fotos e vídeos · Bar do Rildo</title>
+<link href="https://fonts.googleapis.com/css2?family=Rye&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
+<style>
+  .fila{list-style:none;margin-top:16px;display:grid;gap:10px}
+  .fila li{background:rgba(251,239,217,.07);border-radius:10px;padding:10px 12px;font-size:.9rem}
+  .fila .n{display:flex;justify-content:space-between;gap:8px;font-weight:600}
+  .barra{height:8px;border-radius:6px;background:#120b07;margin-top:8px;overflow:hidden}
+  .barra i{display:block;height:100%;width:0;background:var(--ambar);transition:width .2s}
+  .ok .barra i{background:#4cc36b}.falhou .barra i{background:var(--vermelho)}
+  .msg{margin-top:12px;min-height:1.3em;font-size:.95rem}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="topo"><img src="img/logo.png" alt=""><a href="index.html">← voltar</a></div>
+  <h1 class="titulo">Manda a foto, craque</h1>
+  <p class="info">As fotos e vídeos vão direto para o Rildo.<br>Ninguém mais vê, só o dono do bar.</p>
+
+  <div class="cartao">
+    <label class="rot" for="autor">Seu nome ou apelido (opcional)</label>
+    <input class="campo" id="autor" maxlength="40" placeholder="Ex.: Bode">
+
+    <label class="rot" for="arquivos" style="margin-top:16px">Fotos e vídeos</label>
+    <input class="campo" id="arquivos" type="file" accept="image/*,video/*" multiple>
+    <p class="dica">Pode escolher vários de uma vez. Vídeos grandes demoram: deixe a tela ligada até terminar.</p>
+
+    <button class="btn" id="enviar" disabled>Enviar</button>
+    <div class="msg" id="msg" role="status"></div>
+    <ul class="fila" id="fila"></ul>
+  </div>
+</main>
+<script src="config.js"></script>
+<script>
+  const API = window.BDR.API_URL;
+  const codigo = (() => { try { return localStorage.getItem(window.BDR.CODIGO_CHAVE) || ""; } catch(e){ return ""; } })();
+  if (!codigo) location.replace("index.html");   // sem código, volta ao portão
+
+  const $ = id => document.getElementById(id);
+  const msg = t => $("msg").textContent = t;
+  $("arquivos").addEventListener("change", () => $("enviar").disabled = !$("arquivos").files.length);
+  if (!API) msg("⚠ Backend ainda não ligado (modo de teste do visual).");
+
+  async function chamar(corpo){
+    // text/plain evita a checagem extra de CORS do navegador
+    const r = await fetch(API, { method:"POST", headers:{ "Content-Type":"text/plain;charset=utf-8" }, body: JSON.stringify(corpo) });
+    return r.json();
+  }
+
+  function enviarPedacos(url, arquivo, aoProgredir){
+    const TAM = 8 * 1024 * 1024;                  // múltiplo de 256 KB
+    return new Promise((resolve, reject) => {
+      let inicio = 0, tentativas = 0;
+      const proximo = () => {
+        const fim = Math.min(inicio + TAM, arquivo.size);
+        const x = new XMLHttpRequest();
+        x.open("PUT", url);
+        x.setRequestHeader("Content-Range", `bytes ${inicio}-${fim-1}/${arquivo.size}`);
+        x.upload.onprogress = ev => aoProgredir((inicio + ev.loaded) / arquivo.size);
+        x.onload = () => {
+          if (x.status === 200 || x.status === 201) return resolve();
+          if (x.status === 308) { inicio = fim; tentativas = 0; return proximo(); }
+          falha();
+        };
+        x.onerror = falha;
+        x.send(arquivo.slice(inicio, fim));
+        function falha(){ if (++tentativas < 4) setTimeout(proximo, 1500 * tentativas); else reject(new Error("rede")); }
+      };
+      proximo();
+    });
+  }
+
+  $("enviar").addEventListener("click", async () => {
+    if (!API) return msg("Backend ainda não ligado.");
+    const arquivos = [...$("arquivos").files];
+    $("enviar").disabled = true; $("fila").innerHTML = ""; msg("Enviando…");
+    window.onbeforeunload = e => { e.preventDefault(); e.returnValue = ""; };
+    let certos = 0;
+    for (const f of arquivos){
+      const li = document.createElement("li");
+      li.innerHTML = '<div class="n"><span></span><b>0%</b></div><div class="barra"><i></i></div>';
+      li.querySelector("span").textContent = f.name;
+      $("fila").appendChild(li);
+      const pct = li.querySelector("b"), barra = li.querySelector("i");
+      try {
+        const r = await chamar({ acao:"iniciarUpload", codigo, autor:$("autor").value, nome:f.name,
+                                 tipo:f.type, tamanho:f.size, origem:location.origin });
+        if (!r.ok) throw new Error(r.erro || "recusado");
+        await enviarPedacos(r.url, f, p => { const v = Math.round(p*100); pct.textContent = v+"%"; barra.style.width = v+"%"; });
+        pct.textContent = "✔"; barra.style.width = "100%"; li.classList.add("ok"); certos++;
+      } catch (e){
+        pct.textContent = "falhou"; li.classList.add("falhou");
+        li.querySelector(".n").title = String(e.message);
+      }
+    }
+    window.onbeforeunload = null;
+    msg(certos === arquivos.length ? "🍻 Tudo enviado! Valeu!" : `Enviados ${certos} de ${arquivos.length}. Os que falharam, tente de novo.`);
+    $("arquivos").value = ""; 
+  });
+</script>
+</body>
+</html>

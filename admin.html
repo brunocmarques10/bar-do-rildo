@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Admin · Bar do Rildo</title>
+<link href="https://fonts.googleapis.com/css2?family=Rye&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
+<style>.abas{display:flex;gap:10px;justify-content:center;margin:18px 0}.abas button{padding:10px 16px;border-radius:10px;border:2px solid var(--ambar);background:transparent;color:var(--ambar2);font-weight:800;cursor:pointer}.abas button.on{background:var(--ambar);color:#1c120c}#show{height:70vh;border-radius:14px;border:2px solid var(--vermelho)}</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="topo"><img src="img/logo.png" alt=""><a href="index.html">← voltar</a></div>
+  <h1 class="titulo">Painel do Rildo</h1>
+
+  <form class="cartao" id="login" style="max-width:380px;margin-inline:auto">
+    <label class="rot" for="senha">Senha de admin</label>
+    <input class="campo" id="senha" type="password" autocomplete="current-password">
+    <button class="btn" type="submit">Entrar</button>
+    <div class="erro" id="erro"></div>
+  </form>
+
+  <section id="painel" style="display:none">
+    <div class="abas">
+      <button id="bShow" class="on">📸 Slideshow</button>
+      <button id="bMural">📝 Moderar mural</button>
+    </div>
+    <p class="dica"><a href="tv.html" style="color:var(--ambar2)">Abrir o painel de TV →</a></p>
+    <div id="vShow"><div class="slideshow" id="show"></div></div>
+    <div id="vMural" style="display:none"><div id="lista"></div></div>
+  </section>
+</main>
+<script src="config.js"></script>
+<script src="app.js"></script>
+<script>
+  const $ = id => document.getElementById(id);
+  let showIniciado = false;
+
+  async function entrar(s){
+    BDR.salvarSenha(s);
+    const r = await BDR.post({ acao:"fotosListar", senha:s });   // só serve para validar a senha
+    if (!r.ok) { $("erro").textContent = "Senha incorreta."; return; }
+    $("login").style.display = "none"; $("painel").style.display = "block";
+    iniciarShow();
+  }
+  function iniciarShow(){ if (showIniciado) return; showIniciado = true; BDR.slideshow($("show"), { segundos: 6 }); }
+
+  $("login").addEventListener("submit", e => { e.preventDefault(); entrar($("senha").value); });
+  if (BDR.senha()) entrar(BDR.senha());
+
+  $("bShow").onclick = () => { $("vShow").style.display = ""; $("vMural").style.display = "none"; $("bShow").className = "on"; $("bMural").className = ""; };
+  $("bMural").onclick = () => { $("vShow").style.display = "none"; $("vMural").style.display = ""; $("bMural").className = "on"; $("bShow").className = ""; carregarMural(); };
+
+  async function carregarMural(){
+    const r = await BDR.get({ acao:"mural", senha:BDR.senha() });
+    if (!r.ok) return;
+    $("lista").innerHTML = r.itens.length ? "" : '<p class="info">Nenhum recado ainda.</p>';
+    r.itens.forEach(i => {
+      const d = document.createElement("div"); d.className = "recado" + (i.visivel ? "" : " oculto");
+      d.textContent = i.texto;
+      const b = document.createElement("button");
+      b.textContent = i.visivel ? "Ocultar" : "Mostrar de novo";
+      b.onclick = async () => { b.disabled = true; await BDR.post({ acao:"muralVisivel", senha:BDR.senha(), id:i.id, visivel:!i.visivel }); carregarMural(); };
+      d.appendChild(document.createElement("br")); d.appendChild(b); $("lista").appendChild(d);
+    });
+  }
+</script>
+</body>
+</html>

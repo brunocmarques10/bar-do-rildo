@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bar do Rildo · Confraternização 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rye&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+<!-- Portão: pede o código antes de mostrar a página -->
+<div id="portao">
+  <form class="placa" id="formCodigo" autocomplete="off">
+    <img src="img/logo.png" alt="" style="width:150px;height:auto;margin:-80px auto 6px;display:block;filter:drop-shadow(0 0 16px rgba(227,27,35,.6))">
+    <h2>Bar do Rildo</h2>
+    <p>Só entra quem tem o código.<br>Digite e encoste no balcão.</p>
+    <input id="codigo" placeholder="CÓDIGO" aria-label="Código de entrada" autofocus>
+    <button class="btn" type="submit">Entrar</button>
+    <div class="erro" id="erro" role="alert"></div>
+  </form>
+</div>
+
+<main id="conteudo" class="wrap">
+  <img class="logo" src="img/logo.png" alt="Logo do Bar do Rildo"
+       onerror="this.style.display='none';document.getElementById('logoTexto').style.display='block'">
+  <div class="logo-texto" id="logoTexto">Bar do Rildo</div>
+
+  <div class="neon">Confraternização 2026</div>
+  <p class="info"><strong>26 de dezembro de 2026 · a partir do meio-dia</strong><br>Fazenda Marques · General Salgado-SP</p>
+
+  <div id="contador" class="contador" aria-live="polite">
+    <div class="caixa"><b id="d">--</b><span>dias</span></div>
+    <div class="caixa"><b id="h">--</b><span>horas</span></div>
+    <div class="caixa"><b id="m">--</b><span>min</span></div>
+    <div class="caixa"><b id="s">--</b><span>seg</span></div>
+  </div>
+
+  <nav class="menu" aria-label="Menu">
+    <a href="enviar.html">📸 Enviar fotos e vídeos</a>
+    <a href="mural.html" class="sec">📝 Mural anônimo</a>
+  </nav>
+
+  <h3>Os confirmados</h3>
+  <p class="sub" id="total"></p>
+  <ul class="lista" id="lista"></ul>
+
+  <footer>Bar do Rildo · aberto só uma noite por ano</footer>
+</main>
+
+<script>
+  /* ====== AJUSTES FÁCEIS ====== */
+  const CODIGO = "RILDO26";                                  // código de entrada
+  const DATA_FESTA = new Date("2026-12-26T12:00:00-03:00");  // horário de Brasília
+  const CONFIRMADOS = [
+    "VH","Neguim do Guedes","Guilherme C.","João Marcos","Kevin","Heitor",
+    "Matheus BB","João Boneto","Léo Bonfim","Japa","Maveko","Bruno Marques",
+    "Leandro Arruda","Diogo Sales","Bode","Paulinho","Marcinho","Guilherme V.",
+    "Ié","Henrique","Pé","Arthur","Brunin","Daniel Santana",
+    "Gabriel Arruda Cervantes","Pedro O.","Kaique"
+  ];
+  /* ============================ */
+
+  const portao = document.getElementById("portao");
+  const conteudo = document.getElementById("conteudo");
+
+  function abrir(){
+    portao.style.display = "none";
+    conteudo.style.display = "block";
+    iniciar();
+  }
+
+  // Lembra quem já entrou (se o navegador permitir)
+  const memoria = {
+    get(){ try { return localStorage.getItem("bdr_codigo") ? "1" : null; } catch(e){ return null; } },
+    set(v){ try { localStorage.setItem("bdr_ok","1"); localStorage.setItem("bdr_codigo", v); } catch(e){} }
+  };
+
+  document.getElementById("formCodigo").addEventListener("submit", e => {
+    e.preventDefault();
+    const v = document.getElementById("codigo").value.trim().toUpperCase();
+    if (v === CODIGO) { memoria.set(v); abrir(); }
+    else {
+      const placa = e.target;
+      document.getElementById("erro").textContent = "Código errado. Pergunta pro Rildo!";
+      placa.classList.remove("tremer"); void placa.offsetWidth; placa.classList.add("tremer");
+    }
+  });
+
+  let iniciado = false;
+  function iniciar(){
+    if (iniciado) return; iniciado = true;
+    const lista = document.getElementById("lista");
+    [...CONFIRMADOS].sort((a,b)=>a.localeCompare(b,"pt-BR")).forEach(n=>{
+      const li = document.createElement("li"); li.textContent = n; lista.appendChild(li);
+    });
+    document.getElementById("total").textContent = CONFIRMADOS.length + " confirmados no balcão";
+    tick(); setInterval(tick, 1000);
+  }
+
+  const pad = n => String(n).padStart(2,"0");
+  function tick(){
+    let diff = DATA_FESTA - new Date();
+    if (diff <= 0){
+      document.getElementById("contador").outerHTML = '<div class="chegou">🎉 O bar está aberto! 🎉</div>';
+      return;
+    }
+    const d = Math.floor(diff/864e5); diff %= 864e5;
+    const h = Math.floor(diff/36e5);  diff %= 36e5;
+    const m = Math.floor(diff/6e4);   diff %= 6e4;
+    const s = Math.floor(diff/1e3);
+    document.getElementById("d").textContent = d;
+    document.getElementById("h").textContent = pad(h);
+    document.getElementById("m").textContent = pad(m);
+    document.getElementById("s").textContent = pad(s);
+  }
+  // Quem já entrou antes abre direto
+  if (memoria.get() === "1") abrir();
+</script>
+</body>
+</html>

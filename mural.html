@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mural · Bar do Rildo</title>
+<link href="https://fonts.googleapis.com/css2?family=Rye&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<main class="wrap">
+  <div class="topo"><img src="img/logo.png" alt=""><a href="index.html">← voltar</a></div>
+  <h1 class="titulo">Mural do balcão</h1>
+  <p class="info">Escreva o que quiser. Ninguém vê quem foi. 🤫</p>
+  <div class="cartao">
+    <label class="rot" for="texto">Seu recado</label>
+    <textarea class="campo" id="texto" rows="3" maxlength="280" placeholder="Solta o verbo…"></textarea>
+    <p class="dica"><span id="cont">0</span>/280</p>
+    <button class="btn" id="postar">Colar no mural</button>
+    <div class="msg" id="msg" role="status" style="margin-top:10px;min-height:1.3em"></div>
+  </div>
+  <div id="lista"></div>
+</main>
+<script src="config.js"></script>
+<script src="app.js"></script>
+<script>
+  if (!BDR.codigo()) location.replace("index.html");
+  const $ = id => document.getElementById(id);
+  $("texto").addEventListener("input", () => $("cont").textContent = $("texto").value.length);
+
+  async function atualizar(){
+    try {
+      const r = await BDR.get({ acao:"mural", codigo:BDR.codigo() });
+      if (!r.ok) return;
+      $("lista").innerHTML = "";
+      r.itens.forEach(i => {
+        const d = document.createElement("div"); d.className = "recado";
+        d.textContent = i.texto;
+        const h = document.createElement("small");
+        h.textContent = new Date(i.data).toLocaleString("pt-BR", { day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit" });
+        d.appendChild(h); $("lista").appendChild(d);
+      });
+    } catch(e){}
+  }
+  $("postar").addEventListener("click", async () => {
+    const t = $("texto").value.trim(); if (!t) return;
+    $("postar").disabled = true; $("msg").textContent = "Colando…";
+    try {
+      const r = await BDR.post({ acao:"muralPostar", codigo:BDR.codigo(), texto:t });
+      $("msg").textContent = r.ok ? "Colado! 🍻" : "Não deu: " + r.erro;
+      if (r.ok) { $("texto").value = ""; $("cont").textContent = "0"; atualizar(); }
+    } catch(e){ $("msg").textContent = "Sem conexão. Tenta de novo."; }
+    $("postar").disabled = false;
+  });
+  atualizar(); setInterval(atualizar, 15000);
+</script>
+</body>
+</html>
