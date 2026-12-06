@@ -41,6 +41,7 @@
   <nav class="menu" aria-label="Menu">
     <a href="enviar.html">📸 Enviar fotos e vídeos</a>
     <a href="mural.html" class="sec">📝 Mural anônimo</a>
+    <a href="https://open.spotify.com/playlist/5VCJtithXt2EDQpnhSG2dB" class="sec" target="_blank" rel="noopener">🎵 Playlist da festa</a>
   </nav>
 
   <h3>Os confirmados</h3>
@@ -116,6 +117,9 @@
     document.getElementById("m").textContent = pad(m);
     document.getElementById("s").textContent = pad(s);
   }
+  // Adesivo NFC: o endereço traz ?k=SENHA e já entra liberado
+  const k = new URLSearchParams(location.search).get("k");
+  if (k) { try { localStorage.setItem("bdr_vivo", k.trim().toUpperCase()); localStorage.setItem("bdr_ok","1"); localStorage.setItem("bdr_codigo", CODIGO); } catch(e){} history.replaceState(null, "", location.pathname); }
   // Quem já entrou antes abre direto
   if (memoria.get() === "1") abrir();
 </script>

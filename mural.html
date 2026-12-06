@@ -25,6 +25,7 @@
 <script src="app.js"></script>
 <script>
   if (!BDR.codigo()) location.replace("index.html");
+  BDR.exigirVivo(() => {});
   const $ = id => document.getElementById(id);
   $("texto").addEventListener("input", () => $("cont").textContent = $("texto").value.length);
 

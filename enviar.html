@@ -36,10 +36,12 @@
   </div>
 </main>
 <script src="config.js"></script>
+<script src="app.js"></script>
 <script>
   const API = window.BDR.API_URL;
   const codigo = (() => { try { return localStorage.getItem(window.BDR.CODIGO_CHAVE) || ""; } catch(e){ return ""; } })();
   if (!codigo) location.replace("index.html");   // sem código, volta ao portão
+  BDR.exigirVivo(() => {});
 
   const $ = id => document.getElementById(id);
   const msg = t => $("msg").textContent = t;

@@ -29,6 +29,12 @@
 <script src="config.js"></script>
 <script src="app.js"></script>
 <script>
+  // Tela sempre ligada e cursor escondido (modo TV)
+  let lock = null;
+  async function manterLigada(){ try { lock = await navigator.wakeLock.request("screen"); } catch(e){} }
+  manterLigada(); document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") manterLigada(); });
+  let mouse; const esconder = () => { document.body.style.cursor = "default"; clearTimeout(mouse); mouse = setTimeout(() => document.body.style.cursor = "none", 3000); };
+  document.addEventListener("mousemove", esconder); esconder();
   const iniciar = () => { document.getElementById("pede").style.display = "none"; BDR.slideshow(document.getElementById("show"), { segundos: 7, lado: 1200 }); };
   if (BDR.senha()) iniciar(); else document.getElementById("pede").style.display = "flex";
   document.getElementById("pede").addEventListener("submit", e => { e.preventDefault(); BDR.salvarSenha(document.getElementById("senha").value); iniciar(); });
