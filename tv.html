@@ -35,7 +35,13 @@
   manterLigada(); document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") manterLigada(); });
   let mouse; const esconder = () => { document.body.style.cursor = "default"; clearTimeout(mouse); mouse = setTimeout(() => document.body.style.cursor = "none", 3000); };
   document.addEventListener("mousemove", esconder); esconder();
-  const iniciar = () => { document.getElementById("pede").style.display = "none"; BDR.slideshow(document.getElementById("show"), { segundos: 7, lado: 1200 }); };
+  const FESTA = new Date("2026-12-26T12:00:00-03:00");
+  const iniciar = () => { document.getElementById("pede").style.display = "none"; const show = document.getElementById("show");
+    const abrir = () => BDR.slideshow(show, { segundos: 7, lado: 1200 });
+    if (new Date() >= FESTA || location.search.includes("teste")) return abrir();
+    show.innerHTML = '<div class="slide-aviso">As fotos aparecem aqui quando a festa começar. 🍻</div>';
+    const espera = setInterval(() => { if (new Date() >= FESTA) { clearInterval(espera); show.innerHTML = ""; abrir(); } }, 5000);
+  };
   if (BDR.senha()) iniciar(); else document.getElementById("pede").style.display = "flex";
   document.getElementById("pede").addEventListener("submit", e => { e.preventDefault(); BDR.salvarSenha(document.getElementById("senha").value); iniciar(); });
 </script>
