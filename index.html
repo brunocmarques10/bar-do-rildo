@@ -23,13 +23,29 @@
   </form>
 </div>
 
-<main id="conteudo" class="wrap">
-  <img class="logo" src="img/logo.png" alt="Logo do Bar do Rildo"
-       onerror="this.style.display='none';document.getElementById('logoTexto').style.display='block'">
-  <div class="logo-texto" id="logoTexto">Bar do Rildo</div>
+<main id="conteudo" class="wrap home">
+  <!-- Varal de lâmpadas -->
+  <svg class="varal" viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 4 Q100 34 200 10 T400 6" fill="none" stroke="#3a2418" stroke-width="2"/>
+    <g class="lampadas">
+      <circle cx="30" cy="14" r="4"/><circle cx="70" cy="23" r="4"/><circle cx="110" cy="26" r="4"/><circle cx="150" cy="21" r="4"/>
+      <circle cx="190" cy="12" r="4"/><circle cx="230" cy="8" r="4"/><circle cx="270" cy="11" r="4"/><circle cx="310" cy="12" r="4"/>
+      <circle cx="350" cy="9" r="4"/><circle cx="390" cy="6" r="4"/>
+    </g>
+  </svg>
 
-  <div class="neon">Confraternização 2026</div>
-  <p class="info"><strong>26 de dezembro de 2026 · a partir do meio-dia</strong><br>Fazenda Marques · General Salgado-SP</p>
+  <header class="hero">
+    <img class="logo" src="img/logo.png" alt="Logo do Bar do Rildo"
+         onerror="this.style.display='none';document.getElementById('logoTexto').style.display='block'">
+    <div class="logo-texto" id="logoTexto">Bar do Rildo</div>
+    <div class="hero-txt">
+      <div class="neon">Confraternização 2026</div>
+      <p class="selo">13 anos de balcão · desde 2013</p>
+      <div class="chips">
+        <span>📅 Sáb, 26/12</span><span>🕛 a partir do meio-dia</span><a href="#local">📍 Fazenda Marques</a>
+      </div>
+    </div>
+  </header>
 
   <div id="contador" class="contador" aria-live="polite">
     <div class="caixa"><b id="d">--</b><span>dias</span></div>
@@ -38,17 +54,44 @@
     <div class="caixa"><b id="s">--</b><span>seg</span></div>
   </div>
 
-  <nav class="menu" aria-label="Menu">
-    <a href="enviar.html">📸 Enviar fotos e vídeos</a>
-    <a href="mural.html" class="sec">📝 Mural anônimo</a>
-    <a href="https://open.spotify.com/playlist/5VCJtithXt2EDQpnhSG2dB" class="sec" target="_blank" rel="noopener">🎵 Playlist da festa</a>
+  <section class="bloco" aria-labelledby="tConf">
+    <div class="bloco-cab"><h3 id="tConf">🍺 Os confirmados</h3><span class="sub" id="total"></span></div>
+    <ul class="lista" id="lista"></ul>
+  </section>
+
+  <nav class="acoes" aria-label="Menu">
+    <a href="enviar.html" class="prim"><span class="ic">📸</span>Enviar fotos e vídeos</a>
+    <a href="mural.html"><span class="ic">📝</span>Mural anônimo</a>
+    <a href="https://open.spotify.com/playlist/5VCJtithXt2EDQpnhSG2dB" target="_blank" rel="noopener"><span class="ic">🎵</span>Playlist da festa</a>
+    <a href="#" id="agenda"><span class="ic">🗓️</span>Salvar na agenda</a>
   </nav>
 
-  <h3>Os confirmados</h3>
-  <p class="sub" id="total"></p>
-  <ul class="lista" id="lista"></ul>
+  <section class="bloco local" id="local" aria-labelledby="tLocal">
+    <svg class="fazenda" viewBox="0 0 120 80" aria-hidden="true">
+      <rect x="0" y="66" width="120" height="14" fill="#3b5d2a"/>
+      <path d="M18 66V38l22-16 22 16v28z" fill="#8b1e2d"/><path d="M14 40l26-20 26 20" fill="none" stroke="#fbefd9" stroke-width="3"/>
+      <rect x="32" y="48" width="16" height="18" fill="#fbefd9"/><path d="M32 48l16 18M48 48L32 66" stroke="#8b1e2d" stroke-width="2"/>
+      <rect x="72" y="50" width="4" height="16" fill="#5a3a22"/><circle cx="74" cy="44" r="12" fill="#4f7a35"/>
+      <path d="M98 10c-7 0-12 5-12 12 0 9 12 22 12 22s12-13 12-22c0-7-5-12-12-12z" fill="#e31b23"/><circle cx="98" cy="22" r="4.5" fill="#fbefd9"/>
+    </svg>
+    <div>
+      <h3 id="tLocal">Fazenda Marques</h3>
+      <p class="sub">General Salgado-SP · o bar abre só uma noite por ano</p>
+      <div class="local-bt">
+        <a class="btn" href="https://maps.app.goo.gl/Tj5E3W8uC4cMTVhs7" target="_blank" rel="noopener">📍 Abrir no Google Maps</a>
+        <button class="btn sec" type="button" id="copiarLocal">Copiar localização</button>
+      </div>
+      <div class="dica" id="copiado" role="status"></div>
+    </div>
+  </section>
 
-  <footer>Bar do Rildo · aberto só uma noite por ano</footer>
+  <section class="bloco brinde-bloco">
+    <p class="sub">Esquenta oficial: aperte e brinde com a turma</p>
+    <button class="brinde" type="button" id="brinde">🍻 Saúde!</button>
+    <p class="dica" id="brindes"></p>
+  </section>
+
+  <footer>Bar do Rildo · General Salgado-SP · desde 2013</footer>
 </main>
 
 <script>
@@ -95,9 +138,9 @@
     if (iniciado) return; iniciado = true;
     const lista = document.getElementById("lista");
     [...CONFIRMADOS].sort((a,b)=>a.localeCompare(b,"pt-BR")).forEach(n=>{
-      const li = document.createElement("li"); li.textContent = n; lista.appendChild(li);
+      const li = document.createElement("li"); const i = document.createElement("i"); i.textContent = n.replace(/[^A-Za-zÀ-ú ]/g,"").split(" ").filter(Boolean).map(p=>p[0]).slice(0,2).join("").toUpperCase(); li.appendChild(i); li.appendChild(document.createTextNode(n)); lista.appendChild(li);
     });
-    document.getElementById("total").textContent = CONFIRMADOS.length + " confirmados no balcão";
+    document.getElementById("total").textContent = CONFIRMADOS.length + " no balcão";
     tick(); setInterval(tick, 1000);
   }
 
@@ -120,6 +163,40 @@
   // Adesivo NFC: o endereço traz ?k=SENHA e já entra liberado
   const k = new URLSearchParams(location.search).get("k");
   if (k) { try { localStorage.setItem("bdr_vivo", k.trim().toUpperCase()); localStorage.setItem("bdr_ok","1"); localStorage.setItem("bdr_codigo", CODIGO); } catch(e){} history.replaceState(null, "", location.pathname); }
+  // Salvar na agenda (.ics): 26/12 12h às 27/12 0h (Brasília)
+  document.getElementById("agenda").addEventListener("click", e => {
+    e.preventDefault();
+    const ics = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//BarDoRildo//PT","BEGIN:VEVENT",
+      "UID:bar-do-rildo-2026@turma","DTSTAMP:20261207T120000Z","DTSTART:20261226T150000Z","DTEND:20261227T030000Z",
+      "SUMMARY:Bar do Rildo · Confraternização 2026","LOCATION:Fazenda Marques - General Salgado-SP",
+      "DESCRIPTION:Localização: https://maps.app.goo.gl/Tj5E3W8uC4cMTVhs7\\nSite: " + location.origin + location.pathname,
+      "BEGIN:VALARM","TRIGGER:-P1D","ACTION:DISPLAY","DESCRIPTION:Amanhã tem Bar do Rildo!","END:VALARM",
+      "END:VEVENT","END:VCALENDAR"].join("\r\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([ics], { type:"text/calendar" }));
+    a.download = "bar-do-rildo-2026.ics"; document.body.appendChild(a); a.click(); a.remove();
+  });
+  // Copiar localização
+  document.getElementById("copiarLocal").addEventListener("click", async () => {
+    const t = "Fazenda Marques (Bar do Rildo) - https://maps.app.goo.gl/Tj5E3W8uC4cMTVhs7";
+    try { await navigator.clipboard.writeText(t); document.getElementById("copiado").textContent = "Copiado! Cola no zap. 👍"; }
+    catch(e){ document.getElementById("copiado").textContent = t; }
+  });
+  // Brinde: chuva de copos
+  let nBrindes = 0; try { nBrindes = +localStorage.getItem("bdr_brindes") || 0; } catch(e){}
+  const mostrarBrindes = () => document.getElementById("brindes").textContent = nBrindes ? `Você já brindou ${nBrindes}x. Calma, a festa nem começou.` : "";
+  mostrarBrindes();
+  document.getElementById("brinde").addEventListener("click", () => {
+    nBrindes++; try { localStorage.setItem("bdr_brindes", nBrindes); } catch(e){} mostrarBrindes();
+    if (navigator.vibrate) navigator.vibrate(40);
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    for (let i = 0; i < 18; i++){
+      const c = document.createElement("span"); c.className = "copo"; c.textContent = ["🍺","🍻","🥩","🔥"][i % 4];
+      c.style.left = Math.random() * 100 + "vw"; c.style.animationDelay = Math.random() * .4 + "s";
+      c.style.fontSize = 22 + Math.random() * 22 + "px";
+      document.body.appendChild(c); setTimeout(() => c.remove(), 2600);
+    }
+  });
   // Quem já entrou antes abre direto
   if (memoria.get() === "1") abrir();
 </script>

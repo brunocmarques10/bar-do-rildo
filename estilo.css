@@ -86,3 +86,58 @@
   .recado small{display:block;color:var(--muted);margin-top:4px}
   .recado.oculto{opacity:.45;border-left-color:var(--muted)}
   .recado button{margin-top:8px;padding:6px 12px;border-radius:8px;border:1px solid var(--muted);background:transparent;color:var(--creme);cursor:pointer}
+
+  /* ---------- Página inicial (compacta: nomes já na primeira tela) ---------- */
+  .home{padding-top:0}
+  .varal{display:block;width:100%;height:34px;margin-bottom:4px}
+  .varal circle{fill:var(--ambar2);filter:drop-shadow(0 0 4px var(--ambar));animation:lampada 2.4s infinite}
+  .varal circle:nth-child(2n){fill:var(--vermelho);filter:drop-shadow(0 0 4px var(--vermelho));animation-delay:.8s}
+  .varal circle:nth-child(3n){animation-delay:1.6s}
+  @keyframes lampada{50%{opacity:.45}}
+  .hero{display:flex;align-items:center;gap:18px;justify-content:center;text-align:left}
+  .home .logo{width:clamp(110px,30vw,200px);flex-shrink:0}
+  .home .neon{margin-top:0;font-size:clamp(1.25rem,5.4vw,2.1rem);line-height:1.15}
+  .selo{color:var(--muted);font-size:.85rem;margin-top:4px;letter-spacing:.5px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .chips span,.chips a{background:rgba(0,0,0,.45);border:1px solid rgba(242,182,50,.45);border-radius:999px;
+    padding:4px 10px;font-size:.8rem;font-weight:600;color:var(--creme);text-decoration:none;white-space:nowrap}
+  .chips a{border-color:var(--vermelho)}
+  .home .contador{margin:16px 0 4px}
+  .home .caixa{padding:8px 6px;min-width:74px}
+  .home .caixa b{font-size:clamp(1.6rem,6.5vw,2.4rem)}
+  .bloco{background:rgba(0,0,0,.4);border:1px solid rgba(227,27,35,.55);border-radius:16px;padding:14px;margin-top:14px;text-align:left}
+  .bloco-cab{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px}
+  .bloco h3{margin:0;font-size:1.25rem}
+  .bloco .sub{margin:0}
+  .home .lista{display:flex;flex-wrap:wrap;gap:6px}
+  .home .lista li{display:flex;align-items:center;gap:6px;border:0;border-radius:999px;padding:3px 10px 3px 3px;
+    font-size:.88rem;background:rgba(251,239,217,.09);animation:entra .4s backwards}
+  .home .lista li::before{content:none}
+  .home .lista li i{font-style:normal;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;
+    background:var(--vermelho);color:#fff;font-size:.62rem;font-weight:800}
+  .home .lista li:nth-child(3n+2) i{background:var(--ambar);color:#1c120c}
+  .home .lista li:nth-child(3n) i{background:var(--vinho)}
+  @keyframes entra{from{opacity:0;transform:scale(.8)}}
+  .acoes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+  .acoes a{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 8px;border-radius:14px;text-decoration:none;
+    font-weight:800;font-size:.95rem;color:var(--ambar2);border:2px solid var(--ambar);background:rgba(0,0,0,.35)}
+  .acoes a.prim{background:var(--ambar);color:#1c120c;box-shadow:0 4px 0 #a5761a}
+  .acoes a:active{transform:translateY(2px)}
+  .acoes .ic{font-size:1.6rem}
+  @media (min-width:700px){.acoes{grid-template-columns:repeat(4,1fr)}}
+  .local{display:flex;gap:14px;align-items:center}
+  .fazenda{width:110px;flex-shrink:0}
+  .local > div{flex:1}
+  .local h3{font-size:1.3rem}
+  .local-bt{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .local-bt .btn{margin:0;width:auto;flex:1 1 170px;padding:11px;font-size:.95rem;text-decoration:none;text-align:center}
+  .btn.sec{background:transparent;color:var(--ambar2);border:2px solid var(--ambar)}
+  @media (max-width:480px){.local{flex-direction:column;text-align:center}.fazenda{width:96px}.local-bt{justify-content:center}}
+  .brinde-bloco{text-align:center}
+  .brinde{margin-top:8px;padding:14px 34px;border-radius:999px;border:0;cursor:pointer;font-weight:800;font-size:1.2rem;
+    background:linear-gradient(180deg,var(--ambar2),var(--ambar));color:#1c120c;box-shadow:0 0 22px rgba(242,182,50,.45)}
+  .brinde:active{transform:scale(.96)}
+  .copo{position:fixed;bottom:-40px;z-index:20;pointer-events:none;animation:sobe 2.2s ease-in forwards}
+  @keyframes sobe{to{transform:translateY(-110vh) rotate(25deg);opacity:.2}}
+  .home footer{margin-top:28px}
+  @media (prefers-reduced-motion:reduce){.varal circle,.home .lista li{animation:none}}
