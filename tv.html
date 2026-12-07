@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>TV · Bar do Rildo</title>
+<title>Painel · Bar do Rildo</title>
 <link href="https://fonts.googleapis.com/css2?family=Rye&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="estilo.css">
 <style>
@@ -12,83 +12,89 @@
   /* Fundo de boteco: tábuas de madeira, brilho vermelho e cantos escuros */
   body{
     background:
-      radial-gradient(ellipse at 30% 0%, rgba(227,27,35,.30), transparent 55%),
-      radial-gradient(ellipse at 100% 100%, rgba(242,182,50,.12), transparent 50%),
+      radial-gradient(ellipse at 50% 0%, rgba(227,27,35,.32), transparent 55%),
+      radial-gradient(ellipse at 100% 100%, rgba(242,182,50,.14), transparent 50%),
       radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.65) 100%),
-      repeating-linear-gradient(90deg, #1b100a 0 118px, #0f0805 118px 121px, #221510 121px 240px, #0f0805 240px 243px);
+      repeating-linear-gradient(90deg, #1b100a 0 78px, #0f0805 78px 81px, #221510 81px 160px, #0f0805 160px 163px);
   }
-  #tv{display:grid;grid-template-columns:2fr 1fr;height:100vh}
-  #esq{display:flex;flex-direction:column;min-width:0;padding:1.2vh 1.4vw 1.6vh;gap:1.4vh;position:relative}
+  #painel{display:flex;flex-direction:column;height:100vh;padding:1.2vh 1.2vw 1.2vh;gap:1.2vh;position:relative;min-width:0}
 
-  /* Varal de lâmpadas no topo */
-  #luzes{position:absolute;top:0;left:0;right:0;height:20px;pointer-events:none;
-    background:radial-gradient(circle at 12px 10px,#ffd36b 0 4px,rgba(242,182,50,.55) 5px,transparent 11px) 0 0/48px 20px repeat-x}
+  /* Varal de lâmpadas */
+  #luzes{position:absolute;top:0;left:0;right:0;height:18px;pointer-events:none;
+    background:radial-gradient(circle at 12px 9px,#ffd36b 0 4px,rgba(242,182,50,.55) 5px,transparent 11px) 0 0/48px 18px repeat-x;
+    animation:pisca 3s ease-in-out infinite alternate-reverse}
   #luzes::after{content:"";position:absolute;inset:0;
-    background:radial-gradient(circle at 36px 10px,#ff6b6b 0 4px,rgba(227,27,35,.55) 5px,transparent 11px) 0 0/48px 20px repeat-x;
+    background:radial-gradient(circle at 36px 9px,#ff6b6b 0 4px,rgba(227,27,35,.55) 5px,transparent 11px) 0 0/48px 18px repeat-x;
     animation:pisca 3s ease-in-out infinite alternate}
-  #luzes{animation:pisca 3s ease-in-out infinite alternate-reverse}
   @keyframes pisca{from{opacity:.45}to{opacity:1}}
 
-  /* Cabeçalho com logo */
-  #cab{display:flex;align-items:center;gap:1.6vw;padding-top:1.4vh;flex:0 0 auto}
-  #cab img{height:15vh;width:auto;filter:drop-shadow(0 0 18px rgba(227,27,35,.65))}
-  #cab h1{font-family:Rye,serif;color:var(--ambar2);font-size:clamp(1.6rem,4.2vh,3.4rem);line-height:1.05;
-    text-shadow:0 0 14px rgba(245,166,35,.7),0 0 34px rgba(227,27,35,.5)}
-  #cab p{color:var(--muted);font-size:clamp(.9rem,2vh,1.4rem);margin-top:.4vh}
-
-  /* Spotify grande */
-  #musicaBox{flex:1 1 auto;min-height:0;border:3px solid var(--vermelho);border-radius:18px;overflow:hidden;
-    background:#121212;box-shadow:0 0 28px rgba(227,27,35,.4),inset 0 0 0 1px rgba(255,255,255,.04)}
-  #musica{border:0;width:100%;height:100%;display:block}
-
-  /* Letreiro dos recados do mural */
-  #recado{flex:0 0 17vh;display:flex;flex-direction:column;justify-content:center;text-align:center;
-    background:rgba(0,0,0,.5);border:3px solid var(--ambar);border-radius:18px;padding:1.2vh 2vw;
-    box-shadow:0 0 22px rgba(242,182,50,.28)}
-  #recado small{font-family:Rye,serif;color:var(--ambar);letter-spacing:2px;font-size:clamp(.8rem,1.8vh,1.2rem)}
-  #recadoTxt{color:var(--creme);font-weight:800;font-size:clamp(1.1rem,3.2vh,2.4rem);line-height:1.2;margin-top:.6vh;
-    overflow-wrap:anywhere;transition:opacity .6s;
-    display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  /* Cabeçalho */
+  #cab{display:flex;align-items:center;gap:1.2vw;padding-top:1.6vh;flex:0 0 auto}
+  #cab img{height:11vh;width:auto;filter:drop-shadow(0 0 16px rgba(227,27,35,.65))}
+  #cab h1{font-family:Rye,serif;color:var(--ambar2);font-size:clamp(1.3rem,3.6vh,2.8rem);line-height:1.05;
+    text-shadow:0 0 14px rgba(245,166,35,.7),0 0 30px rgba(227,27,35,.5)}
+  #cab p{color:var(--muted);font-size:clamp(.75rem,1.7vh,1.2rem);margin-top:.3vh}
+  #cont{margin-left:auto;text-align:right;font-weight:800;color:var(--ambar2);font-size:clamp(.8rem,1.9vh,1.4rem);line-height:1.15}
+  #cont small{display:block;color:var(--muted);font-weight:600;font-size:.7em}
 
   /* Fotos */
-  #dir{position:relative;border-left:4px solid var(--vermelho);box-shadow:-10px 0 30px rgba(227,27,35,.35);background:#000}
-  #show{height:100vh}
+  #fotos{flex:1 1 auto;min-height:0;border:3px solid var(--vermelho);border-radius:18px;overflow:hidden;
+    box-shadow:0 0 28px rgba(227,27,35,.4);background:#000}
+  #show{height:100%}
+
+  /* Mural */
+  #recado{flex:0 0 auto;min-height:15vh;display:flex;flex-direction:column;justify-content:center;text-align:center;
+    background:rgba(0,0,0,.5);border:3px solid var(--ambar);border-radius:18px;padding:1vh 1.2vw;box-shadow:0 0 22px rgba(242,182,50,.28)}
+  #recado small{font-family:Rye,serif;color:var(--ambar);letter-spacing:2px;font-size:clamp(.7rem,1.5vh,1.05rem)}
+  #recadoTxt{color:var(--creme);font-weight:800;font-size:clamp(1rem,2.6vh,2rem);line-height:1.2;margin-top:.5vh;
+    overflow-wrap:anywhere;transition:opacity .6s;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+
+  /* QR codes */
+  #qrs{flex:0 0 auto;display:flex;gap:1.2vw;justify-content:center}
+  .qr{display:flex;align-items:center;gap:.8vw;background:rgba(0,0,0,.5);border:2px solid var(--vermelho);border-radius:14px;padding:.8vh .8vw;flex:1;min-width:0}
+  .qr .cx{background:#fff;border-radius:8px;padding:5px;flex:0 0 auto;line-height:0}
+  .qr .cx svg{width:13vh;height:13vh;display:block}
+  .qr b{display:block;color:var(--ambar2);font-size:clamp(.8rem,1.9vh,1.3rem);line-height:1.15}
+  .qr span{display:block;color:var(--muted);font-size:clamp(.65rem,1.4vh,1rem);margin-top:.3vh}
 
   #pede{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#160d0a;z-index:5}
+  #dicaJ{position:fixed;bottom:4px;right:8px;color:#5a4a3a;font-size:11px}
 </style>
 </head>
 <body>
-<div id="tv">
-  <section id="esq">
-    <div id="luzes"></div>
-    <header id="cab">
-      <img src="img/logo.png" alt="">
-      <div>
-        <h1>Bar do Rildo</h1>
-        <p>Confraternização 2026 · Fazenda Marques</p>
-      </div>
-    </header>
+<main id="painel">
+  <div id="luzes"></div>
 
-    <div id="musicaBox">
-      <iframe id="musica" title="Spotify" allow="autoplay; encrypted-media; clipboard-write; fullscreen"
-        src="https://open.spotify.com/embed/playlist/5VCJtithXt2EDQpnhSG2dB?theme=0"></iframe>
+  <header id="cab">
+    <img src="img/logo.png" alt="">
+    <div>
+      <h1>Bar do Rildo</h1>
+      <p>Confraternização 2026</p>
     </div>
+    <div id="cont"><small id="contRot"></small><span id="contTxt"></span></div>
+  </header>
 
-    <div id="recado">
-      <small>📝 MURAL DO BALCÃO</small>
-      <div id="recadoTxt">Deixe seu recado no mural do site. Ninguém vai saber quem foi! 🤫</div>
-    </div>
-  </section>
+  <div id="fotos"><div class="slideshow" id="show"></div></div>
 
-  <aside id="dir"><div class="slideshow" id="show"></div></aside>
-</div>
+  <div id="recado">
+    <small>📝 MURAL DO BALCÃO</small>
+    <div id="recadoTxt">Deixe seu recado no mural do site. Ninguém vai saber quem foi! 🤫</div>
+  </div>
+
+  <div id="qrs">
+    <div class="qr" id="qrSite"><div class="cx"></div><div><b>Entre no site</b><span>Fotos, vídeos e mural</span></div></div>
+    <div class="qr" id="qrJam" style="display:none"><div class="cx"></div><div><b>Escolha a música</b><span>Entre na Jam</span></div></div>
+  </div>
+</main>
 
 <form id="pede" class="placa">
-  <h2>Painel de TV</h2><p>Digite a senha de admin (só na primeira vez neste notebook).</p>
+  <h2>Painel do bar</h2><p>Digite a senha de admin (só na primeira vez neste notebook).</p>
   <input id="senha" type="password" class="campo" autocomplete="current-password">
   <button class="btn" type="submit">Ligar</button>
 </form>
+<div id="dicaJ">J = link da Jam</div>
 
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script src="config.js"></script>
 <script src="app.js"></script>
 <script>
@@ -99,14 +105,45 @@
   let mouse; const esconder = () => { document.body.style.cursor = "default"; clearTimeout(mouse); mouse = setTimeout(() => document.body.style.cursor = "none", 3000); };
   document.addEventListener("mousemove", esconder); esconder();
 
-  // Recados do mural: mostra um de cada vez (só os que NÃO estão ocultos)
+  // ---------- QR codes ----------
+  const SITE = "https://brunocmarques10.github.io/bar-do-rildo/?k=MBBWX2";   // QR entra direto, sem digitar o código
+  function desenharQR(el, texto){
+    const q = qrcode(0, "M"); q.addData(texto); q.make();
+    el.querySelector(".cx").innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+  }
+  desenharQR(document.getElementById("qrSite"), SITE);
+  function jam(){
+    let link = ""; try { link = localStorage.getItem("bdr_jam") || ""; } catch(e){}
+    const box = document.getElementById("qrJam");
+    if (link) { desenharQR(box, link); box.style.display = ""; } else box.style.display = "none";
+  }
+  jam();
+  setTimeout(() => { const d = document.getElementById("dicaJ"); if (d) d.style.display = "none"; }, 15000);   // some a dica depois de 15 s
+  // Tecla J: cole o link da Jam (vazio = remove o QR)
+  document.addEventListener("keydown", e => {
+    if (e.key.toLowerCase() !== "j") return;
+    const atual = (() => { try { return localStorage.getItem("bdr_jam") || ""; } catch(e){ return ""; } })();
+    const novo = prompt("Cole o link da Jam do Spotify (deixe vazio para tirar o QR):", atual);
+    if (novo === null) return;
+    try { localStorage.setItem("bdr_jam", novo.trim()); } catch(e){}
+    jam();
+  });
+
+  // ---------- Contagem ----------
+  const FESTA = new Date("2026-12-26T12:00:00-03:00");
+  function contagem(){
+    const d = FESTA - new Date(), t = document.getElementById("contTxt"), r = document.getElementById("contRot");
+    if (d <= 0) { r.textContent = ""; t.textContent = "🍻 O bar está aberto!"; return; }
+    const dias = Math.floor(d/864e5), h = Math.floor(d%864e5/36e5), m = Math.floor(d%36e5/6e4);
+    r.textContent = "faltam"; t.textContent = dias + "d " + String(h).padStart(2,"0") + "h " + String(m).padStart(2,"0") + "min";
+  }
+  contagem(); setInterval(contagem, 30000);
+
+  // ---------- Recados do mural (só os que NÃO estão ocultos) ----------
   let recados = [], idx = 0;
   const txt = document.getElementById("recadoTxt");
   async function buscarRecados(){
-    try {
-      const r = await BDR.get({ acao:"mural", senha:BDR.senha() });
-      if (r.ok) recados = r.itens.filter(i => i.visivel);
-    } catch(e){}
+    try { const r = await BDR.get({ acao:"mural", senha:BDR.senha() }); if (r.ok) recados = r.itens.filter(i => i.visivel); } catch(e){}
   }
   function proximoRecado(){
     if (!recados.length) return;
@@ -115,7 +152,7 @@
   }
   function iniciarMural(){ buscarRecados().then(proximoRecado); setInterval(buscarRecados, 30000); setInterval(proximoRecado, 9000); }
 
-  const FESTA = new Date("2026-12-26T12:00:00-03:00");
+  // ---------- Início ----------
   const iniciar = () => {
     document.getElementById("pede").style.display = "none";
     iniciarMural();

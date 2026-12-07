@@ -25,10 +25,34 @@
     <div class="abas">
       <button id="bShow" class="on">📸 Slideshow</button>
       <button id="bMural">📝 Moderar mural</button>
+      <button id="bTV">📺 TV do dia</button>
     </div>
-    <p class="dica"><a href="tv.html" style="color:var(--ambar2)">Abrir o painel de TV →</a></p>
     <div id="vShow"><div class="slideshow" id="show"></div></div>
     <div id="vMural" style="display:none"><div id="lista"></div></div>
+
+    <div id="vTV" style="display:none">
+      <div class="cartao">
+        <h2 class="titulo" style="font-size:1.4rem">Atalho automático da TV</h2>
+        <p class="info" style="text-align:left">Baixe o atalho e coloque na área de trabalho do <strong>notebook</strong>. Ao dar dois cliques, ele abre as duas janelas lado a lado, sem barra de endereço, já ajustadas ao tamanho da tela do notebook:<br>
+        <strong>esquerda</strong> = Spotify (sua conta) · <strong>direita</strong> = painel com fotos, mural e QR.</p>
+
+        <label class="rot" for="tvFrac" style="margin-top:14px">Parte da tela para o Spotify</label>
+        <select class="campo" id="tvFrac">
+          <option value="0.6667" selected>2/3 (recomendado)</option>
+          <option value="0.5">Metade</option>
+          <option value="0.75">3/4</option>
+        </select>
+
+        <label class="rot" for="tvExtra" style="margin-top:14px">Altura extra do Spotify (barras do site)</label>
+        <input class="campo" id="tvExtra" type="number" value="250" step="10">
+        <p class="dica">O vídeo mantém a proporção 16:9. Se aparecer a faixa "Videoclipes relacionados" embaixo, diminua; se cortar o vídeo, aumente.</p>
+
+        <label style="display:flex;gap:8px;align-items:center;margin-top:14px"><input type="checkbox" id="tvTeste"> Mostrar as fotos já (modo teste, antes de 26/12)</label>
+
+        <button class="btn" id="tvBaixar">⬇ Baixar atalho da TV (Windows)</button>
+        <p class="dica">Dica: no painel, aperte <b>J</b> para colar o link da Jam e aparecer o QR da música.</p>
+      </div>
+    </div>
   </section>
 </main>
 <script src="config.js"></script>
@@ -49,8 +73,46 @@
   $("login").addEventListener("submit", e => { e.preventDefault(); entrar($("senha").value); });
   if (BDR.senha()) entrar(BDR.senha());
 
-  $("bShow").onclick = () => { $("vShow").style.display = ""; $("vMural").style.display = "none"; $("bShow").className = "on"; $("bMural").className = ""; };
-  $("bMural").onclick = () => { $("vShow").style.display = "none"; $("vMural").style.display = ""; $("bMural").className = "on"; $("bShow").className = ""; carregarMural(); };
+  const abas = { Show:"vShow", Mural:"vMural", TV:"vTV" };
+  function abrirAba(nome){
+    for (const [n, v] of Object.entries(abas)) { $(v).style.display = n === nome ? "" : "none"; $("b" + n).className = n === nome ? "on" : ""; }
+    if (nome === "Mural") carregarMural();
+  }
+  Object.keys(abas).forEach(n => $("b" + n).onclick = () => abrirAba(n));
+
+  // ---------- Atalho da TV: gera um .bat que se ajusta à tela do notebook ----------
+  function gerarAtalho(){
+    const frac = parseFloat($("tvFrac").value) || 0.6667;
+    const extra = parseInt($("tvExtra").value, 10) || 250;
+    const query = $("tvTeste").checked ? "?teste" : "";
+    const base = location.origin + location.pathname.replace(/admin\.html$/, "");
+    const ps = [
+      "$ErrorActionPreference = 'SilentlyContinue'",
+      "Add-Type -AssemblyName System.Windows.Forms",
+      "$wa = [System.Windows.Forms.Screen]::PrimaryScreen.WorkingArea",
+      "$esq = [int]($wa.Width * " + frac + ")",
+      "$dir = $wa.Width - $esq",
+      "$altE = [Math]::Min($wa.Height, [int]($esq * 9 / 16) + " + extra + ")",
+      "$chrome = (Get-Command chrome).Source",
+      "if (-not $chrome) { $chrome = @(($env:ProgramFiles + '\\Google\\Chrome\\Application\\chrome.exe'), (${env:ProgramFiles(x86)} + '\\Google\\Chrome\\Application\\chrome.exe')) | Where-Object { Test-Path $_ } | Select-Object -First 1 }",
+      "if (-not $chrome) { Write-Host 'Chrome nao encontrado.'; Read-Host 'Enter para sair'; exit }",
+      "Start-Process $chrome ('--app=https://open.spotify.com/playlist/5VCJtithXt2EDQpnhSG2dB'), ('--window-position=' + $wa.X + ',' + $wa.Y), ('--window-size=' + $esq + ',' + $altE)",
+      "Start-Sleep -Seconds 2",
+      "Start-Process $chrome ('--app=" + base + "tv.html" + query + "'), ('--window-position=' + ($wa.X + $esq) + ',' + $wa.Y), ('--window-size=' + $dir + ',' + $wa.Height)"
+    ].join("\r\n");
+    const bat = [
+      "@echo off",
+      "powershell -NoProfile -ExecutionPolicy Bypass -Command \"$s=[IO.File]::ReadAllText('%~f0'); $i=$s.IndexOf('#'+'#PS'+'#'+'#'); Invoke-Expression $s.Substring($i)\"",
+      "exit /b",
+      "##PS##",
+      ps, ""
+    ].join("\r\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([bat], { type: "application/octet-stream" }));
+    a.download = "Abrir-TV-Bar-do-Rildo.bat";
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+  $("tvBaixar").onclick = gerarAtalho;
 
   async function carregarMural(){
     const r = await BDR.get({ acao:"mural", senha:BDR.senha() });
