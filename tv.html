@@ -8,24 +8,87 @@
 <link href="https://fonts.googleapis.com/css2?family=Rye&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="estilo.css">
 <style>
-  html,body{height:100%;overflow:hidden;background:#000}
+  html,body{height:100%;overflow:hidden;background:#0d0705}
+  /* Fundo de boteco: tábuas de madeira, brilho vermelho e cantos escuros */
+  body{
+    background:
+      radial-gradient(ellipse at 30% 0%, rgba(227,27,35,.30), transparent 55%),
+      radial-gradient(ellipse at 100% 100%, rgba(242,182,50,.12), transparent 50%),
+      radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.65) 100%),
+      repeating-linear-gradient(90deg, #1b100a 0 118px, #0f0805 118px 121px, #221510 121px 240px, #0f0805 240px 243px);
+  }
   #tv{display:grid;grid-template-columns:2fr 1fr;height:100vh}
-  #musica{border:0;width:100%;height:100%;background:#121212}
+  #esq{display:flex;flex-direction:column;min-width:0;padding:1.2vh 1.4vw 1.6vh;gap:1.4vh;position:relative}
+
+  /* Varal de lâmpadas no topo */
+  #luzes{position:absolute;top:0;left:0;right:0;height:20px;pointer-events:none;
+    background:radial-gradient(circle at 12px 10px,#ffd36b 0 4px,rgba(242,182,50,.55) 5px,transparent 11px) 0 0/48px 20px repeat-x}
+  #luzes::after{content:"";position:absolute;inset:0;
+    background:radial-gradient(circle at 36px 10px,#ff6b6b 0 4px,rgba(227,27,35,.55) 5px,transparent 11px) 0 0/48px 20px repeat-x;
+    animation:pisca 3s ease-in-out infinite alternate}
+  #luzes{animation:pisca 3s ease-in-out infinite alternate-reverse}
+  @keyframes pisca{from{opacity:.45}to{opacity:1}}
+
+  /* Cabeçalho com logo */
+  #cab{display:flex;align-items:center;gap:1.6vw;padding-top:1.4vh;flex:0 0 auto}
+  #cab img{height:15vh;width:auto;filter:drop-shadow(0 0 18px rgba(227,27,35,.65))}
+  #cab h1{font-family:Rye,serif;color:var(--ambar2);font-size:clamp(1.6rem,4.2vh,3.4rem);line-height:1.05;
+    text-shadow:0 0 14px rgba(245,166,35,.7),0 0 34px rgba(227,27,35,.5)}
+  #cab p{color:var(--muted);font-size:clamp(.9rem,2vh,1.4rem);margin-top:.4vh}
+
+  /* Spotify grande */
+  #musicaBox{flex:1 1 auto;min-height:0;border:3px solid var(--vermelho);border-radius:18px;overflow:hidden;
+    background:#121212;box-shadow:0 0 28px rgba(227,27,35,.4),inset 0 0 0 1px rgba(255,255,255,.04)}
+  #musica{border:0;width:100%;height:100%;display:block}
+
+  /* Letreiro dos recados do mural */
+  #recado{flex:0 0 17vh;display:flex;flex-direction:column;justify-content:center;text-align:center;
+    background:rgba(0,0,0,.5);border:3px solid var(--ambar);border-radius:18px;padding:1.2vh 2vw;
+    box-shadow:0 0 22px rgba(242,182,50,.28)}
+  #recado small{font-family:Rye,serif;color:var(--ambar);letter-spacing:2px;font-size:clamp(.8rem,1.8vh,1.2rem)}
+  #recadoTxt{color:var(--creme);font-weight:800;font-size:clamp(1.1rem,3.2vh,2.4rem);line-height:1.2;margin-top:.6vh;
+    overflow-wrap:anywhere;transition:opacity .6s;
+    display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+
+  /* Fotos */
+  #dir{position:relative;border-left:4px solid var(--vermelho);box-shadow:-10px 0 30px rgba(227,27,35,.35);background:#000}
   #show{height:100vh}
+
   #pede{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#160d0a;z-index:5}
 </style>
 </head>
 <body>
 <div id="tv">
-  <iframe id="musica" title="Spotify" allow="autoplay; encrypted-media; clipboard-write; fullscreen"
-    src="https://open.spotify.com/embed/playlist/5VCJtithXt2EDQpnhSG2dB?theme=0"></iframe>
-  <div class="slideshow" id="show"></div>
+  <section id="esq">
+    <div id="luzes"></div>
+    <header id="cab">
+      <img src="img/logo.png" alt="">
+      <div>
+        <h1>Bar do Rildo</h1>
+        <p>Confraternização 2026 · Fazenda Marques</p>
+      </div>
+    </header>
+
+    <div id="musicaBox">
+      <iframe id="musica" title="Spotify" allow="autoplay; encrypted-media; clipboard-write; fullscreen"
+        src="https://open.spotify.com/embed/playlist/5VCJtithXt2EDQpnhSG2dB?theme=0"></iframe>
+    </div>
+
+    <div id="recado">
+      <small>📝 MURAL DO BALCÃO</small>
+      <div id="recadoTxt">Deixe seu recado no mural do site. Ninguém vai saber quem foi! 🤫</div>
+    </div>
+  </section>
+
+  <aside id="dir"><div class="slideshow" id="show"></div></aside>
 </div>
+
 <form id="pede" class="placa">
   <h2>Painel de TV</h2><p>Digite a senha de admin (só na primeira vez neste notebook).</p>
   <input id="senha" type="password" class="campo" autocomplete="current-password">
   <button class="btn" type="submit">Ligar</button>
 </form>
+
 <script src="config.js"></script>
 <script src="app.js"></script>
 <script>
@@ -35,8 +98,28 @@
   manterLigada(); document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") manterLigada(); });
   let mouse; const esconder = () => { document.body.style.cursor = "default"; clearTimeout(mouse); mouse = setTimeout(() => document.body.style.cursor = "none", 3000); };
   document.addEventListener("mousemove", esconder); esconder();
+
+  // Recados do mural: mostra um de cada vez (só os que NÃO estão ocultos)
+  let recados = [], idx = 0;
+  const txt = document.getElementById("recadoTxt");
+  async function buscarRecados(){
+    try {
+      const r = await BDR.get({ acao:"mural", senha:BDR.senha() });
+      if (r.ok) recados = r.itens.filter(i => i.visivel);
+    } catch(e){}
+  }
+  function proximoRecado(){
+    if (!recados.length) return;
+    txt.style.opacity = 0;
+    setTimeout(() => { txt.textContent = "“" + recados[idx % recados.length].texto + "”"; idx++; txt.style.opacity = 1; }, 600);
+  }
+  function iniciarMural(){ buscarRecados().then(proximoRecado); setInterval(buscarRecados, 30000); setInterval(proximoRecado, 9000); }
+
   const FESTA = new Date("2026-12-26T12:00:00-03:00");
-  const iniciar = () => { document.getElementById("pede").style.display = "none"; const show = document.getElementById("show");
+  const iniciar = () => {
+    document.getElementById("pede").style.display = "none";
+    iniciarMural();
+    const show = document.getElementById("show");
     const abrir = () => BDR.slideshow(show, { segundos: 7, lado: 1200 });
     if (new Date() >= FESTA || location.search.includes("teste")) return abrir();
     show.innerHTML = '<div class="slide-aviso">As fotos aparecem aqui quando a festa começar. 🍻</div>';
