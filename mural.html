@@ -25,7 +25,7 @@
 <script src="app.js"></script>
 <script>
   if (!BDR.codigo()) location.replace("index.html");
-  BDR.exigirVivo(() => {});
+  // Liberado antes da festa (07/12): sem trava do modo ao vivo
   const $ = id => document.getElementById(id);
   $("texto").addEventListener("input", () => $("cont").textContent = $("texto").value.length);
 
