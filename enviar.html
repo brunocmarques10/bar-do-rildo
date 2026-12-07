@@ -12,6 +12,7 @@
   .fila .n{display:flex;justify-content:space-between;gap:8px;font-weight:600}
   .barra{height:8px;border-radius:6px;background:#120b07;margin-top:8px;overflow:hidden}
   .barra i{display:block;height:100%;width:0;background:var(--ambar);transition:width .2s}
+  .motivo{display:block;color:#ff8a8a;margin-top:6px;font-size:.8rem;overflow-wrap:anywhere}
   .ok .barra i{background:#4cc36b}.falhou .barra i{background:var(--vermelho)}
   .msg{margin-top:12px;min-height:1.3em;font-size:.95rem}
 </style>
@@ -97,7 +98,9 @@
         pct.textContent = "✔"; barra.style.width = "100%"; li.classList.add("ok"); certos++;
       } catch (e){
         pct.textContent = "falhou"; li.classList.add("falhou");
-        li.querySelector(".n").title = String(e.message);
+        const motivo = document.createElement("small"); motivo.className = "motivo";
+        motivo.textContent = "Motivo: " + String(e.message || e);
+        li.appendChild(motivo);
       }
     }
     window.onbeforeunload = null;
