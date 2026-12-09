@@ -41,6 +41,12 @@
   #fotos{flex:1 1 auto;min-height:0;border:3px solid var(--vermelho);border-radius:18px;overflow:hidden;
     box-shadow:0 0 28px rgba(227,27,35,.4);background:#000}
   #show{height:100%}
+  /* Botão do admin: liga/desliga o som dos vídeos (aparece quando o mouse mexe) */
+  #som{position:absolute;top:10px;right:10px;z-index:3;padding:8px 14px;border-radius:999px;border:2px solid var(--ambar);
+    background:rgba(0,0,0,.7);color:var(--ambar2);font-weight:800;font-size:15px;cursor:pointer;opacity:0;transition:opacity .3s}
+  #som.on{background:var(--ambar);color:#1c120c}
+  body.mexeu #som{opacity:1}
+  #fotos{position:relative}
 
   /* Mural */
   #recado{flex:0 0 auto;min-height:15vh;display:flex;flex-direction:column;justify-content:center;text-align:center;
@@ -74,7 +80,7 @@
     <div id="cont"><small id="contRot"></small><span id="contTxt"></span></div>
   </header>
 
-  <div id="fotos"><div class="slideshow" id="show"></div></div>
+  <div id="fotos"><div class="slideshow" id="show"></div><button id="som" type="button" title="Ligar ou desligar o som dos vídeos (tecla S)">🔇 Som dos vídeos</button></div>
 
   <div id="recado">
     <small>📝 MURAL DO BALCÃO</small>
@@ -102,7 +108,7 @@
   let lock = null;
   async function manterLigada(){ try { lock = await navigator.wakeLock.request("screen"); } catch(e){} }
   manterLigada(); document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") manterLigada(); });
-  let mouse; const esconder = () => { document.body.style.cursor = "default"; clearTimeout(mouse); mouse = setTimeout(() => document.body.style.cursor = "none", 3000); };
+  let mouse; const esconder = () => { document.body.style.cursor = "default"; document.body.classList.add("mexeu"); clearTimeout(mouse); mouse = setTimeout(() => { document.body.style.cursor = "none"; document.body.classList.remove("mexeu"); }, 3000); };
   document.addEventListener("mousemove", esconder); esconder();
 
   // ---------- QR codes ----------
@@ -157,7 +163,15 @@
     document.getElementById("pede").style.display = "none";
     iniciarMural();
     const show = document.getElementById("show");
-    const abrir = () => BDR.slideshow(show, { segundos: 7, lado: 1200 });
+    const abrir = () => {
+      const ctl = BDR.slideshow(show, { segundos: 7, lado: 1200 });
+      const btn = document.getElementById("som");
+      const pintar = on => { btn.textContent = on ? "🔊 Som ligado" : "🔇 Som dos vídeos"; btn.classList.toggle("on", on); };
+      ctl.aoMudarSom = pintar;
+      const alternar = () => { ctl.som(!ctl.temSom()); esconder(); };
+      btn.addEventListener("click", alternar);
+      document.addEventListener("keydown", e => { if (e.key.toLowerCase() === "s") alternar(); });
+    };
     if (new Date() >= FESTA || location.search.includes("teste")) return abrir();
     show.innerHTML = '<div class="slide-aviso">As fotos aparecem aqui quando a festa começar. 🍻</div>';
     const espera = setInterval(() => { if (new Date() >= FESTA) { clearInterval(espera); show.innerHTML = ""; abrir(); } }, 5000);
