@@ -18,6 +18,7 @@ BDR.slideshow = function(el, { segundos = 8, lado = 1600 } = {}){
   V.muted = true; V.playsInline = true; V.setAttribute("muted", "");
   let somLigado = false;   // começa mudo; o admin liga o som por um botão (clique = permissão do navegador)
   const controle = {
+    falhas: [],
     som(on){ somLigado = !!on; V.muted = !somLigado; if (controle.aoMudarSom) controle.aoMudarSom(somLigado); return somLigado; },
     temSom(){ return somLigado; }
   };
@@ -58,6 +59,26 @@ BDR.slideshow = function(el, { segundos = 8, lado = 1600 } = {}){
     V.classList.remove("ativo"); tras.classList.add("ativo"); frente.classList.remove("ativo"); frente = tras;
   }
 
+  // Põe o vídeo no player. Alguns celulares mandam .mov: se o navegador recusar o tipo, tenta de novo como mp4.
+  async function carregarNoPlayer(blob){
+    const tentativas = [blob];
+    if (blob.type !== "video/mp4") tentativas.push(new Blob([blob], { type: "video/mp4" }));
+    let ultimo = new Error("formato");
+    for (const b of tentativas) {
+      const url = URL.createObjectURL(b);
+      V.src = url;
+      try {
+        await new Promise((ok, erro) => {
+          const t = setTimeout(() => erro(new Error("demorou para abrir")), 20000);
+          V.onloadeddata = () => { clearTimeout(t); ok(); };
+          V.onerror = () => { clearTimeout(t); erro(new Error("o navegador não abriu o vídeo (erro " + (V.error ? V.error.code : "?") + ")")); };
+        });
+        return url;
+      } catch(e){ URL.revokeObjectURL(url); ultimo = e; }
+    }
+    throw ultimo;
+  }
+
   // Toca o vídeo até o fim (no máximo MAX_VIDEO_S) e devolve quando terminar
   async function tocarVideo(f){
     const t = await obterToken();
@@ -65,9 +86,7 @@ BDR.slideshow = function(el, { segundos = 8, lado = 1600 } = {}){
       { headers: { Authorization: "Bearer " + t } });
     if (!r.ok) throw new Error("download " + r.status);
     const blob = await r.blob();
-    const url = URL.createObjectURL(blob);
-    V.src = url; V.currentTime = 0;
-    await new Promise((ok, erro) => { V.onloadeddata = ok; V.onerror = () => erro(new Error("formato")); });
+    const url = await carregarNoPlayer(blob);
     A.classList.remove("ativo"); B.classList.remove("ativo"); V.classList.add("ativo");
     const velho = blobAtual; blobAtual = url; if (velho) URL.revokeObjectURL(velho);
     V.muted = !somLigado;
@@ -91,7 +110,13 @@ BDR.slideshow = function(el, { segundos = 8, lado = 1600 } = {}){
     try {
       if (eVideo(f) && (f.tamanho || 0) <= LIMITE_VIDEO) {
         try { await tocarVideo(f); return 500; }
-        catch(e){ /* sem permissão, arquivo grande ou formato não suportado: cai para a capa */ }
+        catch(e){
+          // sem permissão, arquivo grande ou formato não suportado: guarda o motivo e cai para a capa
+          const nome = String(f.nome || "").replace(/^\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2} – /, "");
+          controle.falhas.unshift({ nome: nome, mb: Math.round((f.tamanho || 0) / 104857.6) / 10, motivo: String(e && e.message || e) });
+          controle.falhas.length = Math.min(controle.falhas.length, 20);
+          console.warn("Vídeo não tocou:", nome, e);
+        }
       }
       await mostrarImagem(await carregar(f));
     } catch(e){ return 1500; }
@@ -131,4 +156,13 @@ BDR.exigirVivo = async function(aoLiberar){
     const r2 = await BDR.get({ acao:"vivo", codigo:BDR.codigo(), chave:BDR.chave() });
     if (r2.ativo) location.reload(); else document.getElementById("erroVivo").textContent = "Senha errada.";
   });
+};
+
+// Identificador anônimo do aparelho (evita votar duas vezes). Não tem relação com nome nem telefone.
+BDR.aparelho = function(){
+  try {
+    let a = localStorage.getItem("bdr_aparelho");
+    if (!a) { a = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now()); localStorage.setItem("bdr_aparelho", a); }
+    return a;
+  } catch(e){ return "sem-memoria-" + Math.random().toString(36).slice(2); }
 };

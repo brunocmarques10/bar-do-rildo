@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Álbum da festa · Bar do Rildo</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#160d0a">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<link href="https://fonts.googleapis.com/css2?family=Rye&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<main class="wrap">
+  <div class="topo"><img src="img/logo.png" alt=""><a href="index.html">← voltar</a></div>
+  <h1 class="titulo">Álbum da festa</h1>
+  <p class="info" id="sub">Fotos e vídeos do dia, escolhidos pelo Rildo.</p>
+  <div id="fechado" class="cartao" style="display:none;text-align:center">
+    <h2 class="titulo" style="font-size:1.4rem">🔒 Ainda não foi liberado</h2>
+    <p class="info">O álbum abre depois da festa. Volte aqui!</p>
+  </div>
+  <div id="grade" class="grade"></div>
+</main>
+<script src="config.js"></script>
+<script src="app.js"></script>
+<script>
+  if (!BDR.codigo()) location.replace("index.html");
+  const $ = id => document.getElementById(id);
+  async function carregar(){
+    let r; try { r = await BDR.get({ acao:"album", codigo:BDR.codigo() }); } catch(e){ $("sub").textContent = "Sem conexão. Tente de novo."; return; }
+    if (!r.ok) return;
+    $("fechado").style.display = r.aberto ? "none" : "";
+    $("grade").innerHTML = "";
+    if (!r.aberto) return;
+    $("sub").textContent = r.itens.length ? r.itens.length + " arquivos. Toque em Baixar para salvar no celular." : "O álbum ainda não tem arquivos.";
+    r.itens.forEach(i => {
+      const f = document.createElement("figure"); if (/^video\//.test(i.tipo)) f.className = "video";
+      const img = document.createElement("img"); img.loading = "lazy"; img.alt = "";
+      img.src = "https://drive.google.com/thumbnail?id=" + encodeURIComponent(i.id) + "&sz=w500";
+      const bt = document.createElement("div"); bt.className = "bt";
+      const ver = document.createElement("a"); ver.textContent = "Abrir"; ver.target = "_blank"; ver.rel = "noopener";
+      ver.href = "https://drive.google.com/file/d/" + encodeURIComponent(i.id) + "/view";
+      const bx = document.createElement("a"); bx.textContent = "Baixar"; bx.target = "_blank"; bx.rel = "noopener";
+      bx.href = "https://drive.google.com/uc?export=download&id=" + encodeURIComponent(i.id);
+      bt.append(ver, bx); f.append(img, bt); $("grade").appendChild(f);
+    });
+  }
+  carregar(); setInterval(carregar, 60000);
+</script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "name": "Bar do Rildo 2026",
+  "short_name": "Bar do Rildo",
+  "description": "Confraternização Bar do Rildo, 26/12/2026",
+  "start_url": "index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#160d0a",
+  "theme_color": "#160d0a",
+  "lang": "pt-BR",
+  "icons": [
+    { "src": "img/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

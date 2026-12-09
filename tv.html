@@ -47,6 +47,8 @@
   #som.on{background:var(--ambar);color:#1c120c}
   body.mexeu #som{opacity:1}
   #fotos{position:relative}
+  #diag{position:absolute;left:8px;right:8px;bottom:8px;z-index:4;display:none;background:rgba(0,0,0,.85);color:#ffd36b;
+    font:12px/1.35 Consolas,monospace;padding:8px 10px;border-radius:10px;max-height:45%;overflow:auto}
 
   /* Mural */
   #recado{flex:0 0 auto;min-height:15vh;display:flex;flex-direction:column;justify-content:center;text-align:center;
@@ -62,6 +64,30 @@
   .qr .cx svg{width:13vh;height:13vh;display:block}
   .qr b{display:block;color:var(--ambar2);font-size:clamp(.8rem,1.9vh,1.3rem);line-height:1.15}
   .qr span{display:block;color:var(--muted);font-size:clamp(.65rem,1.4vh,1rem);margin-top:.3vh}
+
+  /* Enquete na TV */
+  #enqBox{flex:0 0 auto;display:none;flex-direction:column;gap:.8vh;background:rgba(0,0,0,.55);border:3px solid var(--vermelho);border-radius:18px;
+    padding:1.2vh 1.2vw;box-shadow:0 0 26px rgba(227,27,35,.5)}
+  #enqBox small{font-family:Rye,serif;color:var(--ambar);letter-spacing:2px;text-align:center;font-size:clamp(.7rem,1.5vh,1.05rem)}
+  #enqPerg{color:var(--creme);font-weight:800;text-align:center;font-size:clamp(1rem,2.5vh,1.9rem);line-height:1.2;overflow-wrap:anywhere}
+  .enqLinha{position:relative;border-radius:10px;overflow:hidden;background:rgba(255,255,255,.07);padding:.7vh .8vw;font-weight:800;color:var(--creme);font-size:clamp(.85rem,2.1vh,1.5rem)}
+  .enqLinha i{position:absolute;inset:0 auto 0 0;background:rgba(227,27,35,.55);transition:width .6s}
+  .enqLinha span{position:relative;display:flex;justify-content:space-between;gap:8px}
+  .enqLinha.venceu{outline:3px solid var(--ambar2);box-shadow:0 0 16px rgba(242,182,50,.6)}
+
+  /* Telão de abertura */
+  #abertura{position:fixed;inset:0;z-index:9;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+    background:radial-gradient(ellipse at center,#4a0b10 0%,#160d0a 70%);overflow:hidden}
+  #abertura.on{display:flex;animation:entra .8s ease-out}
+  @keyframes entra{from{opacity:0;transform:scale(1.15)}to{opacity:1;transform:none}}
+  #abertura img{height:26vh;width:auto;filter:drop-shadow(0 0 40px rgba(227,27,35,.9));animation:pulsa 1.4s ease-in-out infinite alternate}
+  @keyframes pulsa{to{transform:scale(1.06)}}
+  #abertura h2{font-family:Rye,serif;color:var(--ambar2);font-size:clamp(2rem,7vh,5rem);line-height:1.05;margin-top:3vh;
+    text-shadow:0 0 18px var(--ambar),0 0 50px var(--vermelho);animation:neon 1.1s steps(2,end) infinite}
+  @keyframes neon{50%{opacity:.75}}
+  #abertura p{color:var(--creme);font-size:clamp(1rem,2.6vh,2rem);margin-top:2vh}
+  .confete{position:absolute;top:-8vh;font-size:4vh;animation:cai linear forwards}
+  @keyframes cai{to{transform:translateY(115vh) rotate(540deg)}}
 
   #pede{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#160d0a;z-index:5}
   #dicaJ{position:fixed;bottom:4px;right:8px;color:#5a4a3a;font-size:11px}
@@ -80,25 +106,37 @@
     <div id="cont"><small id="contRot"></small><span id="contTxt"></span></div>
   </header>
 
-  <div id="fotos"><div class="slideshow" id="show"></div><button id="som" type="button" title="Ligar ou desligar o som dos vídeos (tecla S)">🔇 Som dos vídeos</button></div>
+  <div id="fotos"><div class="slideshow" id="show"></div><div id="diag"></div><button id="som" type="button" title="Ligar ou desligar o som dos vídeos (tecla S)">🔇 Som dos vídeos</button></div>
 
   <div id="recado">
     <small>📝 MURAL DO BALCÃO</small>
     <div id="recadoTxt">Deixe seu recado no mural do site. Ninguém vai saber quem foi! 🤫</div>
   </div>
 
+  <div id="enqBox">
+    <small>🗳️ VOTAÇÃO AO VIVO</small>
+    <div id="enqPerg"></div>
+    <div id="enqOpcoes" style="display:grid;gap:.6vh"></div>
+  </div>
+
   <div id="qrs">
-    <div class="qr" id="qrSite"><div class="cx"></div><div><b>Entre no site</b><span>Fotos, vídeos e mural</span></div></div>
-    <div class="qr" id="qrJam" style="display:none"><div class="cx"></div><div><b>Escolha a música</b><span>Entre na Jam</span></div></div>
+    <div class="qr" id="qrA"><div class="cx"></div><div><b></b><span></span></div></div>
+    <div class="qr" id="qrB" style="display:none"><div class="cx"></div><div><b></b><span></span></div></div>
   </div>
 </main>
+
+<div id="abertura" aria-live="polite">
+  <img src="img/logo.png" alt="">
+  <h2>O BAR ESTÁ ABERTO!</h2>
+  <p>Bem-vindos à Confraternização 2026 🍻</p>
+</div>
 
 <form id="pede" class="placa">
   <h2>Painel do bar</h2><p>Digite a senha de admin (só na primeira vez neste notebook).</p>
   <input id="senha" type="password" class="campo" autocomplete="current-password">
   <button class="btn" type="submit">Ligar</button>
 </form>
-<div id="dicaJ">J = link da Jam</div>
+<div id="dicaJ">J = link da Jam · S = som · D = diagnóstico · A = abertura</div>
 
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script src="config.js"></script>
@@ -112,17 +150,41 @@
   document.addEventListener("mousemove", esconder); esconder();
 
   // ---------- QR codes ----------
-  const SITE = "https://brunocmarques10.github.io/bar-do-rildo/?k=MBBWX2";   // QR entra direto, sem digitar o código
+  const BASE = "https://brunocmarques10.github.io/bar-do-rildo/";
+  const CHAVE = "MBBWX2";   // quem lê o QR entra direto, sem digitar o código
+  const ir = pagina => BASE + "?k=" + CHAVE + (pagina ? "&ir=" + pagina : "");
   function desenharQR(el, texto){
     const q = qrcode(0, "M"); q.addData(texto); q.make();
     el.querySelector(".cx").innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
   }
-  desenharQR(document.getElementById("qrSite"), SITE);
-  function jam(){
-    let link = ""; try { link = localStorage.getItem("bdr_jam") || ""; } catch(e){}
-    const box = document.getElementById("qrJam");
-    if (link) { desenharQR(box, link); box.style.display = ""; } else box.style.display = "none";
+  function pintarQR(box, item){
+    box.querySelector("b").textContent = item.t; box.querySelector("span").textContent = item.s;
+    box.dataset.u = item.u; desenharQR(box, item.u);
   }
+  // Rodízio do QR da esquerda: site, fotos, mural, instalar o app
+  const RODIZIO = [
+    { t: "Entre no site", s: "Fotos, vídeos e mural", u: ir("") },
+    { t: "Mande suas fotos", s: "Vídeos também", u: ir("enviar.html") },
+    { t: "Deixe um recado", s: "Mural anônimo", u: ir("mural.html") },
+    { t: "Instale o app", s: "Abra e toque em Instalar o app", u: ir("") }
+  ];
+  let rod = 0; const qrA = document.getElementById("qrA"), qrB = document.getElementById("qrB");
+  function girarQR(){ pintarQR(qrA, RODIZIO[rod % RODIZIO.length]); rod++; }
+  girarQR(); setInterval(girarQR, 10000);
+
+  // QR da direita ("ao vivo"): votação aberta > álbum liberado > Jam
+  let estado = { enquete: null, ultima: null, albumAberto: false };
+  function jamLink(){ try { return localStorage.getItem("bdr_jam") || ""; } catch(e){ return ""; } }
+  function pintarQRB(){
+    let item = null;
+    if (estado.enquete) item = { t: "Vote agora!", s: estado.enquete.pergunta, u: ir("enquete.html") };
+    else if (estado.albumAberto) item = { t: "Álbum da festa", s: "Baixe suas fotos e vídeos", u: ir("album.html") };
+    else if (jamLink()) item = { t: "Escolha a música", s: "Entre na Jam", u: jamLink() };
+    if (!item) { qrB.style.display = "none"; qrB.dataset.u = ""; return; }
+    qrB.style.display = "";
+    if (qrB.dataset.u !== item.u) pintarQR(qrB, item); else { qrB.querySelector("b").textContent = item.t; qrB.querySelector("span").textContent = item.s; }
+  }
+  function jam(){ pintarQRB(); }
   jam();
   setTimeout(() => { const d = document.getElementById("dicaJ"); if (d) d.style.display = "none"; }, 15000);   // some a dica depois de 15 s
   // Tecla J: cole o link da Jam (vazio = remove o QR)
@@ -145,23 +207,86 @@
   }
   contagem(); setInterval(contagem, 30000);
 
+  // ---------- Enquete na TV ----------
+  const enqBox = document.getElementById("enqBox"), recadoBox = document.getElementById("recado");
+  const MOSTRAR_RESULTADO_MS = 90 * 1000;   // depois de fechar, o resultado fica 90 s na TV
+  function desenharEnquete(e, final){
+    document.getElementById("enqPerg").textContent = e.pergunta;
+    const caixa = document.getElementById("enqOpcoes"); caixa.innerHTML = "";
+    const max = Math.max(...e.votos), total = e.total || 0;
+    e.opcoes.forEach((o, i) => {
+      const pct = total ? Math.round(e.votos[i] * 100 / total) : 0;
+      const l = document.createElement("div"); l.className = "enqLinha" + (final && max > 0 && e.votos[i] === max ? " venceu" : "");
+      l.innerHTML = '<i style="width:' + pct + '%"></i><span><em style="font-style:normal"></em><em style="font-style:normal">' + e.votos[i] + " · " + pct + '%</em></span>';
+      l.querySelector("em").textContent = (final && max > 0 && e.votos[i] === max ? "🏆 " : "") + o;
+      caixa.appendChild(l);
+    });
+    enqBox.querySelector("small").textContent = final ? "🏆 RESULTADO DA VOTAÇÃO" : "🗳️ VOTAÇÃO AO VIVO";
+  }
+  async function buscarEnquete(){
+    try {
+      const r = await BDR.get({ acao:"enquete", senha:BDR.senha() });
+      if (!r.ok) return;
+      estado.enquete = r.aberta;
+      const u = r.ultima, agora = r.agora || Date.now();
+      const mostrarFinal = !r.aberta && u && u.fechadaEm && (agora - u.fechadaEm) < MOSTRAR_RESULTADO_MS;
+      if (r.aberta) { desenharEnquete(r.aberta, false); enqBox.style.display = "flex"; recadoBox.style.display = "none"; }
+      else if (mostrarFinal) { desenharEnquete(u, true); enqBox.style.display = "flex"; recadoBox.style.display = "none"; }
+      else { enqBox.style.display = "none"; recadoBox.style.display = ""; }
+      pintarQRB();
+    } catch(e){}
+  }
+  async function buscarAlbum(){
+    try { const r = await BDR.get({ acao:"album", senha:BDR.senha() }); if (r.ok) { estado.albumAberto = r.aberto === true; pintarQRB(); } } catch(e){}
+  }
+  function iniciarAoVivo(){ buscarEnquete(); buscarAlbum(); setInterval(buscarEnquete, 5000); setInterval(buscarAlbum, 60000); }
+
+  // ---------- Telão de abertura (12h do dia 26) ----------
+  const telao = document.getElementById("abertura");
+  function confete(){
+    for (let i = 0; i < 40; i++) {
+      const c = document.createElement("div"); c.className = "confete"; c.textContent = ["🍻","🎉","🍺","✨","🤠"][i % 5];
+      c.style.left = Math.random() * 100 + "%"; c.style.animationDuration = (4 + Math.random() * 5) + "s"; c.style.animationDelay = (Math.random() * 3) + "s";
+      telao.appendChild(c); setTimeout(() => c.remove(), 12000);
+    }
+  }
+  function mostrarAbertura(){
+    telao.classList.add("on"); confete();
+    setTimeout(() => { telao.classList.remove("on"); }, 13000);
+  }
+  document.addEventListener("keydown", e => { if (e.key.toLowerCase() === "a") mostrarAbertura(); });
+  const abriuAntes = new Date() >= FESTA;
+  setInterval(() => {   // se a TV já estava ligada antes das 12h, dispara sozinha na virada
+    if (!abriuAntes && !window.__abriu && new Date() >= FESTA) { window.__abriu = true; mostrarAbertura(); }
+  }, 1000);
+  if (location.search.includes("abertura")) setTimeout(mostrarAbertura, 800);
+
   // ---------- Recados do mural (só os que NÃO estão ocultos) ----------
   let recados = [], idx = 0;
   const txt = document.getElementById("recadoTxt");
   async function buscarRecados(){
     try { const r = await BDR.get({ acao:"mural", senha:BDR.senha() }); if (r.ok) recados = r.itens.filter(i => i.visivel); } catch(e){}
   }
+  const pontos = r => (r.reacoes ? (r.reacoes.cerveja || 0) + (r.reacoes.risada || 0) : 0);
   function proximoRecado(){
     if (!recados.length) return;
+    const topo = [...recados].sort((a, b) => pontos(b) - pontos(a))[0];
+    const destaque = pontos(topo) >= 3 && idx % 3 === 2;      // o mais curtido aparece a cada 3 recados
+    const r = destaque ? topo : recados[idx % recados.length];
     txt.style.opacity = 0;
-    setTimeout(() => { txt.textContent = "“" + recados[idx % recados.length].texto + "”"; idx++; txt.style.opacity = 1; }, 600);
+    setTimeout(() => {
+      const rea = r.reacoes ? "  🍻 " + (r.reacoes.cerveja || 0) + "   😂 " + (r.reacoes.risada || 0) : "";
+      txt.textContent = "“" + r.texto + "”" + (pontos(r) ? rea : "");
+      document.querySelector("#recado small").textContent = destaque ? "⭐ O MAIS CURTIDO DO MURAL" : "📝 MURAL DO BALCÃO";
+      idx++; txt.style.opacity = 1;
+    }, 600);
   }
   function iniciarMural(){ buscarRecados().then(proximoRecado); setInterval(buscarRecados, 30000); setInterval(proximoRecado, 9000); }
 
   // ---------- Início ----------
   const iniciar = () => {
     document.getElementById("pede").style.display = "none";
-    iniciarMural();
+    iniciarMural(); iniciarAoVivo();
     const show = document.getElementById("show");
     const abrir = () => {
       const ctl = BDR.slideshow(show, { segundos: 7, lado: 1200 });
@@ -170,6 +295,16 @@
       ctl.aoMudarSom = pintar;
       const alternar = () => { ctl.som(!ctl.temSom()); esconder(); };
       btn.addEventListener("click", alternar);
+      // Tecla D: mostra os vídeos que não tocaram e o motivo (para diagnóstico)
+      const diag = document.getElementById("diag");
+      document.addEventListener("keydown", e => {
+        if (e.key.toLowerCase() !== "d") return;
+        if (diag.style.display === "block") { diag.style.display = "none"; return; }
+        diag.innerHTML = ctl.falhas.length
+          ? "<b>Vídeos que não tocaram:</b><br>" + ctl.falhas.map(f => "• " + f.nome.replace(/</g, "&lt;") + " (" + f.mb + " MB): " + f.motivo.replace(/</g, "&lt;")).join("<br>")
+          : "Nenhum vídeo falhou até agora.";
+        diag.style.display = "block";
+      });
       document.addEventListener("keydown", e => { if (e.key.toLowerCase() === "s") alternar(); });
     };
     if (new Date() >= FESTA || location.search.includes("teste")) return abrir();

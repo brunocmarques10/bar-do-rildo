@@ -141,3 +141,30 @@
   @keyframes sobe{to{transform:translateY(-110vh) rotate(25deg);opacity:.2}}
   .home footer{margin-top:28px}
   @media (prefers-reduced-motion:reduce){.varal circle,.home .lista li{animation:none}}
+
+  /* ---------- Enquete, reações e álbum ---------- */
+  .opcoes{display:grid;gap:10px;margin-top:14px}
+  .opc{position:relative;overflow:hidden;text-align:left;padding:14px 16px;border-radius:12px;border:2px solid var(--ambar);
+    background:rgba(0,0,0,.4);color:var(--creme);font:800 1.05rem Inter,system-ui,sans-serif;cursor:pointer}
+  .opc:disabled{cursor:default}
+  .opc .barra-v{position:absolute;inset:0 auto 0 0;width:0;background:rgba(227,27,35,.45);transition:width .5s;z-index:0}
+  .opc span{position:relative;z-index:1;display:flex;justify-content:space-between;gap:10px}
+  .opc.meu{border-color:#4cc36b}
+  .opc.venceu{border-color:var(--ambar2);box-shadow:0 0 18px rgba(242,182,50,.5)}
+  .rea{display:flex;gap:8px;margin-top:8px}
+  .rea button{padding:6px 12px;border-radius:999px;border:1px solid var(--muted);background:rgba(0,0,0,.35);color:var(--creme);cursor:pointer;font-size:.95rem}
+  .rea button.on{border-color:var(--ambar);background:rgba(242,182,50,.2)}
+  .grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:16px}
+  .grade figure{position:relative;border-radius:12px;overflow:hidden;background:#000;aspect-ratio:1;border:2px solid rgba(255,255,255,.08)}
+  .grade img{width:100%;height:100%;object-fit:cover;display:block}
+  .grade .bt{position:absolute;left:6px;right:6px;bottom:6px;display:flex;gap:6px}
+  .grade .bt a{flex:1;text-align:center;padding:6px 4px;border-radius:8px;background:rgba(0,0,0,.75);color:var(--ambar2);font-size:.8rem;font-weight:800;text-decoration:none}
+  .grade .video::after{content:"▶";position:absolute;top:6px;left:8px;color:#fff;text-shadow:0 0 6px #000}
+  .grade.admin figure{cursor:pointer}
+  .grade.admin figure.sel{border-color:#4cc36b}
+  .grade.admin figure .ck{position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:50%;background:rgba(0,0,0,.7);color:#4cc36b;display:none;align-items:center;justify-content:center;font-weight:800}
+  .grade.admin figure.sel .ck{display:flex}
+  .check li{list-style:none;padding:10px 12px;border-radius:10px;background:rgba(251,239,217,.07);margin-top:8px;text-align:left}
+  .check label{display:flex;gap:10px;align-items:center;cursor:pointer}
+  .check input{width:22px;height:22px}
+  .check li.feito{opacity:.55;text-decoration:line-through}

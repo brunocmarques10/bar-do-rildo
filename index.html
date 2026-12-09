@@ -7,6 +7,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rye&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#160d0a">
+<link rel="apple-touch-icon" href="img/icon-180.png">
 <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
@@ -62,8 +65,11 @@
   <nav class="acoes" aria-label="Menu">
     <a href="enviar.html" class="prim"><span class="ic">📸</span>Enviar fotos e vídeos</a>
     <a href="mural.html"><span class="ic">📝</span>Mural anônimo</a>
+    <a href="enquete.html"><span class="ic">🗳️</span>Enquete ao vivo</a>
+    <a href="album.html"><span class="ic">🖼️</span>Álbum da festa</a>
     <a href="https://open.spotify.com/playlist/5VCJtithXt2EDQpnhSG2dB" target="_blank" rel="noopener"><span class="ic">🎵</span>Playlist da festa</a>
     <a href="#" id="agenda"><span class="ic">🗓️</span>Salvar na agenda</a>
+    <a href="#" id="instalar"><span class="ic">📲</span>Instalar o app</a>
   </nav>
 
   <section class="bloco local" id="local" aria-labelledby="tLocal">
@@ -162,7 +168,13 @@
   }
   // Adesivo NFC: o endereço traz ?k=SENHA e já entra liberado
   const k = new URLSearchParams(location.search).get("k");
-  if (k) { try { localStorage.setItem("bdr_vivo", k.trim().toUpperCase()); localStorage.setItem("bdr_ok","1"); localStorage.setItem("bdr_codigo", CODIGO); } catch(e){} history.replaceState(null, "", location.pathname); }
+  if (k) {
+    try { localStorage.setItem("bdr_vivo", k.trim().toUpperCase()); localStorage.setItem("bdr_ok","1"); localStorage.setItem("bdr_codigo", CODIGO); } catch(e){}
+    // QR da TV: ?ir=pagina abre direto a tela certa (só páginas do próprio site)
+    const destino = new URLSearchParams(location.search).get("ir");
+    history.replaceState(null, "", location.pathname);
+    if (["enviar.html", "mural.html", "enquete.html", "album.html"].includes(destino)) location.replace(destino);
+  }
   // Salvar na agenda (.ics): 26/12 12h às 27/12 0h (Brasília)
   document.getElementById("agenda").addEventListener("click", e => {
     e.preventDefault();
@@ -197,6 +209,18 @@
       document.body.appendChild(c); setTimeout(() => c.remove(), 2600);
     }
   });
+  // Instalar como app no celular (ícone do bar na tela inicial)
+  let pedidoInstalar = null;
+  window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); pedidoInstalar = e; });
+  document.getElementById("instalar").addEventListener("click", async e => {
+    e.preventDefault();
+    if (pedidoInstalar) { pedidoInstalar.prompt(); pedidoInstalar = null; return; }
+    const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    alert(ios
+      ? "No iPhone: toque no botão de compartilhar (quadrado com seta) e escolha 'Adicionar à Tela de Início'."
+      : "No Android: abra o menu do navegador (três pontinhos) e escolha 'Instalar app' ou 'Adicionar à tela inicial'.");
+  });
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
   // Quem já entrou antes abre direto
   if (memoria.get() === "1") abrir();
 </script>

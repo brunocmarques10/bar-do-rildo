@@ -7,7 +7,7 @@
 <title>Admin · Bar do Rildo</title>
 <link href="https://fonts.googleapis.com/css2?family=Rye&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="estilo.css">
-<style>.abas{display:flex;gap:10px;justify-content:center;margin:18px 0}.abas button{padding:10px 16px;border-radius:10px;border:2px solid var(--ambar);background:transparent;color:var(--ambar2);font-weight:800;cursor:pointer}.abas button.on{background:var(--ambar);color:#1c120c}#show{height:70vh;border-radius:14px;border:2px solid var(--vermelho)}</style>
+<style>.abas{display:flex;gap:10px;justify-content:center;margin:18px 0;flex-wrap:wrap}.abas button{padding:10px 16px;border-radius:10px;border:2px solid var(--ambar);background:transparent;color:var(--ambar2);font-weight:800;cursor:pointer}.abas button.on{background:var(--ambar);color:#1c120c}#show{height:70vh;border-radius:14px;border:2px solid var(--vermelho)}</style>
 </head>
 <body>
 <main class="wrap">
@@ -26,6 +26,9 @@
       <button id="bShow" class="on">📸 Slideshow</button>
       <button id="bMural">📝 Moderar mural</button>
       <button id="bTV">📺 TV do dia</button>
+      <button id="bCheck">✅ Checklist</button>
+      <button id="bEnq">🗳️ Enquete</button>
+      <button id="bAlb">🖼️ Álbum</button>
     </div>
     <div id="vShow"><div class="slideshow" id="show"></div></div>
     <div id="vMural" style="display:none"><div id="lista"></div></div>
@@ -53,6 +56,50 @@
         <p class="dica">Dica: no painel, aperte <b>J</b> para colar o link da Jam e aparecer o QR da música.</p>
       </div>
     </div>
+
+    <div id="vCheck" style="display:none">
+      <div class="cartao">
+        <h2 class="titulo" style="font-size:1.4rem">Checklist do dia</h2>
+        <p class="dica">Os itens marcados ficam salvos neste navegador.</p>
+        <ul class="check" id="itensCheck" style="padding:0"></ul>
+        <button class="btn" id="zerarCheck" style="background:transparent;color:var(--ambar2);border:2px solid var(--ambar)">Desmarcar tudo</button>
+      </div>
+    </div>
+
+    <div id="vEnq" style="display:none">
+      <div class="cartao">
+        <h2 class="titulo" style="font-size:1.4rem">Enquete ao vivo</h2>
+        <div id="enqEstado" class="info" style="text-align:left">Carregando…</div>
+        <button class="btn" id="enqFechar" style="display:none">Encerrar votação agora</button>
+        <p class="dica"><a href="enquete.html" style="color:var(--ambar2)">Abrir a página da enquete (para criar uma votação) →</a></p>
+      </div>
+    </div>
+
+    <div id="vAlb" style="display:none">
+      <div class="cartao">
+        <h2 class="titulo" style="font-size:1.4rem">Álbum do dia da festa</h2>
+        <p class="info" style="text-align:left">As fotos de antes da festa continuam na pasta antiga e passam na TV. As fotos enviadas no dia vão para uma pasta nova, que vira o álbum dos convidados.</p>
+
+        <label class="rot" for="albModo" style="margin-top:14px">Para onde vão as fotos enviadas agora</label>
+        <select class="campo" id="albModo">
+          <option value="auto">Automático (muda sozinho em 26/12 ao meio-dia)</option>
+          <option value="antes">Sempre a pasta de antes da festa</option>
+          <option value="dia">Já para o álbum do dia da festa</option>
+        </select>
+        <p class="dica" id="albDestino"></p>
+
+        <button class="btn" id="albAbrir">Liberar álbum para os convidados</button>
+        <p class="dica" id="albAviso"></p>
+      </div>
+      <div class="cartao">
+        <p class="info" style="text-align:left"><strong>Escolha o que entra no álbum:</strong> toque nas fotos para marcar (✔). Só as marcadas aparecem para os convidados.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+          <button class="btn" id="albTodas" style="width:auto;padding:8px 14px">Marcar todas</button>
+          <button class="btn" id="albNenhuma" style="width:auto;padding:8px 14px;background:transparent;color:var(--ambar2);border:2px solid var(--ambar)">Desmarcar todas</button>
+        </div>
+        <div id="albGrade" class="grade admin"></div>
+      </div>
+    </div>
   </section>
 </main>
 <script src="config.js"></script>
@@ -73,10 +120,12 @@
   $("login").addEventListener("submit", e => { e.preventDefault(); entrar($("senha").value); });
   if (BDR.senha()) entrar(BDR.senha());
 
-  const abas = { Show:"vShow", Mural:"vMural", TV:"vTV" };
+  const abas = { Show:"vShow", Mural:"vMural", TV:"vTV", Check:"vCheck", Enq:"vEnq", Alb:"vAlb" };
   function abrirAba(nome){
     for (const [n, v] of Object.entries(abas)) { $(v).style.display = n === nome ? "" : "none"; $("b" + n).className = n === nome ? "on" : ""; }
     if (nome === "Mural") carregarMural();
+    if (nome === "Enq") carregarEnquete();
+    if (nome === "Alb") carregarAlbum();
   }
   Object.keys(abas).forEach(n => $("b" + n).onclick = () => abrirAba(n));
 
@@ -113,6 +162,91 @@
     document.body.appendChild(a); a.click(); a.remove();
   }
   $("tvBaixar").onclick = gerarAtalho;
+
+  // ---------- Checklist ----------
+  const ITENS = [
+    "Notebook na tomada, com 'Suspender' em Nunca",
+    "Internet do local testada (fotos, vídeos e Spotify)",
+    "Spotify aberto e logado na conta (Premium)",
+    "Playlist da festa colaborativa (Convidar colaboradores)",
+    "HDMI ligado na TV (Windows + P)",
+    "Atalho da TV aberto: Spotify à esquerda, painel à direita",
+    "Senha de admin digitada no painel da direita",
+    "Som dos vídeos testado (botão ou tecla S)",
+    "Link da Jam colado no painel (tecla J), se for usar",
+    "Álbum: fotos de hoje indo para a pasta do dia (aba Álbum)",
+    "Adesivo NFC gravado e testado no celular",
+    "Pasta do Drive limpa dos arquivos de teste (teste.png etc.)"
+  ];
+  function pintarCheck(){
+    let marc = []; try { marc = JSON.parse(localStorage.getItem("bdr_check") || "[]"); } catch(e){}
+    $("itensCheck").innerHTML = "";
+    ITENS.forEach((t, i) => {
+      const li = document.createElement("li"); if (marc.includes(i)) li.className = "feito";
+      const lb = document.createElement("label"); const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = marc.includes(i);
+      cb.onchange = () => { const m = new Set(marc); cb.checked ? m.add(i) : m.delete(i); try { localStorage.setItem("bdr_check", JSON.stringify([...m])); } catch(e){} pintarCheck(); };
+      lb.append(cb, document.createTextNode(t)); li.appendChild(lb); $("itensCheck").appendChild(li);
+    });
+  }
+  $("zerarCheck").onclick = () => { try { localStorage.removeItem("bdr_check"); } catch(e){} pintarCheck(); };
+  pintarCheck();
+
+  // ---------- Enquete ----------
+  let enqAtual = null;
+  async function carregarEnquete(){
+    const r = await BDR.get({ acao:"enquete", senha:BDR.senha() });
+    if (!r.ok) { $("enqEstado").textContent = "Erro: " + r.erro; return; }
+    enqAtual = r.aberta;
+    $("enqFechar").style.display = enqAtual ? "" : "none";
+    if (enqAtual) {
+      $("enqEstado").innerHTML = "<strong></strong><br>" + enqAtual.opcoes.map((o, i) => "• " + o.replace(/</g, "&lt;") + ": " + enqAtual.votos[i]).join("<br>") + "<br><em>" + enqAtual.total + " votos</em>";
+      $("enqEstado").querySelector("strong").textContent = enqAtual.pergunta;
+    } else $("enqEstado").textContent = "Nenhuma votação aberta no momento.";
+  }
+  $("enqFechar").onclick = async () => { if (!enqAtual) return; await BDR.post({ acao:"enqueteFechar", id:enqAtual.id, senha:BDR.senha() }); carregarEnquete(); };
+
+  // ---------- Álbum do dia ----------
+  let albItens = [], albAberto = false;
+  function pintarAlbumEstado(r){
+    albAberto = r.aberto; $("albModo").value = r.modo;
+    $("albDestino").textContent = "Hoje as fotos novas estão indo para: " + (r.vaiParaODia ? "a pasta do DIA DA FESTA" : "a pasta de ANTES da festa") + ".";
+    $("albAbrir").textContent = albAberto ? "Fechar o álbum (esconder dos convidados)" : "Liberar álbum para os convidados";
+    $("albAviso").textContent = albAberto ? "O álbum está ABERTO: os arquivos marcados podem ser abertos por quem tem o link." : "O álbum está fechado. Nada é visto pelos convidados.";
+  }
+  async function marcar(ids, incluir){ await BDR.post({ acao:"albumMarcar", senha:BDR.senha(), ids, incluir }); }
+  async function carregarAlbum(){
+    const r = await BDR.post({ acao:"albumAdmin", senha:BDR.senha() });
+    if (!r.ok) { $("albAviso").textContent = "Erro: " + r.erro; return; }
+    albItens = r.itens; pintarAlbumEstado(r); $("albGrade").innerHTML = "";
+    if (!albItens.length) { $("albGrade").innerHTML = '<p class="info">A pasta do dia da festa ainda está vazia.</p>'; return; }
+    const fila = [...albItens];
+    albItens.forEach(i => {
+      const f = document.createElement("figure"); f.dataset.id = i.id; if (i.incluir) f.classList.add("sel"); if (/^video\//.test(i.tipo)) f.classList.add("video");
+      f.innerHTML = '<img alt=""><div class="ck">✔</div>';
+      f.onclick = async () => { const novo = !f.classList.contains("sel"); f.classList.toggle("sel", novo); i.incluir = novo; await marcar([i.id], novo); };
+      $("albGrade").appendChild(f);
+    });
+    // miniaturas, 3 por vez
+    async function trabalhador(){
+      while (fila.length) {
+        const i = fila.shift();
+        try {
+          const t = await BDR.post({ acao:"foto", senha:BDR.senha(), id:i.id, lado:300 });
+          if (t.ok) $("albGrade").querySelector('[data-id="' + i.id + '"] img').src = "data:" + t.tipo + ";base64," + t.dados;
+        } catch(e){}
+      }
+    }
+    trabalhador(); trabalhador(); trabalhador();
+  }
+  $("albModo").onchange = async () => { const r = await BDR.post({ acao:"modoUpload", senha:BDR.senha(), modo:$("albModo").value }); if (r.ok) $("albDestino").textContent = "Hoje as fotos novas estão indo para: " + (r.vaiParaODia ? "a pasta do DIA DA FESTA" : "a pasta de ANTES da festa") + "."; };
+  $("albAbrir").onclick = async () => {
+    if (!albAberto && !confirm("Liberar o álbum? Quem tiver o link das fotos marcadas poderá abri-las e baixá-las.")) return;
+    $("albAbrir").disabled = true; $("albAviso").textContent = "Aplicando… (pode levar alguns segundos)";
+    const r = await BDR.post({ acao:"albumAbrir", senha:BDR.senha(), aberto: !albAberto });
+    $("albAbrir").disabled = false; if (r.ok) carregarAlbum(); else $("albAviso").textContent = "Erro: " + r.erro;
+  };
+  $("albTodas").onclick = async () => { const ids = albItens.map(i => i.id); document.querySelectorAll("#albGrade figure").forEach(f => f.classList.add("sel")); albItens.forEach(i => i.incluir = true); await marcar(ids, true); };
+  $("albNenhuma").onclick = async () => { const ids = albItens.map(i => i.id); document.querySelectorAll("#albGrade figure").forEach(f => f.classList.remove("sel")); albItens.forEach(i => i.incluir = false); await marcar(ids, false); };
 
   async function carregarMural(){
     const r = await BDR.get({ acao:"mural", senha:BDR.senha() });

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Enquete · Bar do Rildo</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#160d0a">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<link href="https://fonts.googleapis.com/css2?family=Rye&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<main class="wrap">
+  <div class="topo"><img src="img/logo.png" alt=""><a href="index.html">← voltar</a></div>
+  <h1 class="titulo">Enquete ao vivo</h1>
+  <p class="info">Voto anônimo. O resultado aparece na TV.</p>
+
+  <section id="ativa" class="cartao" style="display:none">
+    <h2 class="titulo" id="pergunta" style="font-size:1.4rem;margin:0"></h2>
+    <div class="opcoes" id="opcoes"></div>
+    <p class="dica" id="status"></p>
+    <button class="btn" id="fechar" style="display:none;background:transparent;color:var(--ambar2);border:2px solid var(--ambar)">Encerrar votação</button>
+  </section>
+
+  <section id="ultima" class="cartao" style="display:none">
+    <h2 class="titulo" style="font-size:1.1rem;margin:0">Última votação</h2>
+    <p class="info" id="uPergunta" style="margin-top:6px"></p>
+    <div class="opcoes" id="uOpcoes"></div>
+  </section>
+
+  <form id="nova" class="cartao">
+    <h2 class="titulo" style="font-size:1.3rem;margin:0">Abrir uma votação</h2>
+    <p class="dica" id="avisoNova">Só uma votação fica aberta por vez.</p>
+    <label class="rot" for="perg" style="margin-top:10px">Pergunta</label>
+    <input class="campo" id="perg" maxlength="100" placeholder="Ex.: Melhor camisa da festa?">
+    <label class="rot" style="margin-top:12px">Opções (2 a 6)</label>
+    <div id="camposOpc" style="display:grid;gap:8px"></div>
+    <button type="button" class="btn" id="maisOpc" style="background:transparent;color:var(--ambar2);border:2px solid var(--ambar)">+ Mais uma opção</button>
+    <button class="btn" type="submit">Abrir votação</button>
+    <div class="msg" id="msg" role="status" style="margin-top:10px;min-height:1.3em"></div>
+  </form>
+</main>
+<script src="config.js"></script>
+<script src="app.js"></script>
+<script>
+  if (!BDR.codigo()) location.replace("index.html");
+  const $ = id => document.getElementById(id);
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
+  const ler = k => { try { return localStorage.getItem(k); } catch(e){ return null; } };
+  const gravar = (k, v) => { try { localStorage.setItem(k, v); } catch(e){} };
+  let atual = null;
+
+  // ----- formulário de nova votação -----
+  function campo(){ const i = document.createElement("input"); i.className = "campo"; i.maxLength = 40; i.placeholder = "Opção " + ($("camposOpc").children.length + 1); $("camposOpc").appendChild(i); }
+  campo(); campo();
+  $("maisOpc").onclick = () => { if ($("camposOpc").children.length < 6) campo(); };
+
+  $("nova").addEventListener("submit", async e => {
+    e.preventDefault();
+    const opcoes = [...$("camposOpc").children].map(i => i.value.trim()).filter(Boolean);
+    $("msg").textContent = "Abrindo…";
+    try {
+      const r = await BDR.post({ acao:"enqueteCriar", codigo:BDR.codigo(), pergunta:$("perg").value, opcoes });
+      if (!r.ok) { $("msg").textContent = r.erro || "Não deu."; return; }
+      gravar("bdr_gestao_" + r.id, r.gestao);
+      $("msg").textContent = "Votação aberta! Aponte a TV: o QR code já aparece lá. 🍻";
+      $("perg").value = ""; [...$("camposOpc").children].forEach(i => i.value = "");
+      atualizar();
+    } catch(err){ $("msg").textContent = "Sem conexão. Tenta de novo."; }
+  });
+
+  // ----- votação aberta -----
+  function desenharResultado(box, e, meu, travado){
+    box.innerHTML = "";
+    const max = Math.max(...e.votos), total = e.total || 0;
+    e.opcoes.forEach((o, i) => {
+      const b = document.createElement("button"); b.className = "opc"; b.type = "button"; b.disabled = travado;
+      if (meu === i) b.classList.add("meu");
+      if (!e.aberta && max > 0 && e.votos[i] === max) b.classList.add("venceu");
+      const pct = total ? Math.round(e.votos[i] * 100 / total) : 0;
+      b.innerHTML = '<div class="barra-v" style="width:' + (travado ? pct : 0) + '%"></div><span><em style="font-style:normal">' + esc(o) +
+        (meu === i ? " ✔" : "") + '</em><em style="font-style:normal">' + (travado ? e.votos[i] + " · " + pct + "%" : "") + '</em></span>';
+      if (!travado) b.onclick = () => votar(e.id, i);
+      box.appendChild(b);
+    });
+  }
+  async function votar(id, i){
+    $("status").textContent = "Enviando seu voto…";
+    try {
+      const r = await BDR.post({ acao:"enqueteVotar", codigo:BDR.codigo(), id, opcao:i, aparelho:BDR.aparelho() });
+      if (r.ok || r.erro === "Você já votou.") gravar("bdr_voto_" + id, String(r.ok ? i : (ler("bdr_voto_" + id) || "0")));
+      $("status").textContent = r.ok ? "Voto computado! 🍻" : r.erro;
+    } catch(e){ $("status").textContent = "Sem conexão. Tenta de novo."; }
+    atualizar();
+  }
+
+  async function atualizar(){
+    let r; try { r = await BDR.get({ acao:"enquete", codigo:BDR.codigo() }); } catch(e){ return; }
+    if (!r || !r.ok) return;
+    const a = r.aberta; atual = a;
+    $("ativa").style.display = a ? "" : "none";
+    $("nova").style.display = a && !BDR.senha() ? "none" : "";
+    if (a) {
+      $("pergunta").textContent = a.pergunta;
+      const v = ler("bdr_voto_" + a.id); const jaVotou = v !== null;
+      desenharResultado($("opcoes"), a, jaVotou ? Number(v) : -1, jaVotou);
+      const gestao = ler("bdr_gestao_" + a.id);
+      $("fechar").style.display = (gestao || BDR.senha()) ? "" : "none";
+      if (!jaVotou && !$("status").textContent) $("status").textContent = "Toque em uma opção para votar.";
+      if (jaVotou) $("status").textContent = a.total + " voto" + (a.total === 1 ? "" : "s") + " até agora";
+    }
+    $("avisoNova").textContent = a ? "Já existe uma votação aberta. Quando ela fechar, você pode abrir outra." : "Só uma votação fica aberta por vez.";
+    const u = r.ultima; $("ultima").style.display = u ? "" : "none";
+    if (u) { $("uPergunta").textContent = u.pergunta; desenharResultado($("uOpcoes"), u, -1, true); }
+  }
+  $("fechar").onclick = async () => {
+    if (!atual) return; $("fechar").disabled = true;
+    try { await BDR.post({ acao:"enqueteFechar", id:atual.id, gestao:ler("bdr_gestao_" + atual.id) || "", senha:BDR.senha() }); } catch(e){}
+    $("fechar").disabled = false; $("status").textContent = ""; atualizar();
+  };
+  atualizar(); setInterval(atualizar, 5000);
+</script>
+</body>
+</html>

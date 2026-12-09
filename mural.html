@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mural · Bar do Rildo</title>
 <link href="https://fonts.googleapis.com/css2?family=Rye&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#160d0a">
+<link rel="apple-touch-icon" href="img/icon-180.png">
 <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
@@ -29,6 +32,27 @@
   const $ = id => document.getElementById(id);
   $("texto").addEventListener("input", () => $("cont").textContent = $("texto").value.length);
 
+  // 🍻 e 😂 em cada recado (um toque por aparelho)
+  const lido = k => { try { return localStorage.getItem(k); } catch(e){ return null; } };
+  function botoesReacao(i){
+    const box = document.createElement("div"); box.className = "rea";
+    [["cerveja", "🍻"], ["risada", "😂"]].forEach(([tipo, emoji]) => {
+      const chave = "bdr_rea_" + i.id + "_" + tipo;
+      const b = document.createElement("button"); b.type = "button";
+      let n = (i.reacoes && i.reacoes[tipo]) || 0;
+      const pintar = () => { b.textContent = emoji + (n ? " " + n : ""); b.classList.toggle("on", !!lido(chave)); };
+      pintar();
+      b.onclick = async () => {
+        if (lido(chave)) return;
+        try { localStorage.setItem(chave, "1"); } catch(e){}
+        n++; pintar();
+        try { await BDR.post({ acao:"muralReagir", codigo:BDR.codigo(), id:i.id, tipo }); } catch(e){}
+      };
+      box.appendChild(b);
+    });
+    return box;
+  }
+
   async function atualizar(){
     try {
       const r = await BDR.get({ acao:"mural", codigo:BDR.codigo() });
@@ -39,7 +63,9 @@
         d.textContent = i.texto;
         const h = document.createElement("small");
         h.textContent = new Date(i.data).toLocaleString("pt-BR", { day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit" });
-        d.appendChild(h); $("lista").appendChild(d);
+        d.appendChild(h);
+        d.appendChild(botoesReacao(i));
+        $("lista").appendChild(d);
       });
     } catch(e){}
   }
