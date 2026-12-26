@@ -47,6 +47,11 @@
   #som.on{background:var(--ambar);color:#1c120c}
   body.mexeu #som{opacity:1}
   #fotos{position:relative}
+  /* Modo "só fotos": a foto ocupa a tela inteira e o resto do painel some */
+  #soFotos{position:absolute;top:10px;left:10px;z-index:3;padding:8px 14px;border-radius:999px;border:2px solid var(--ambar);
+    background:rgba(0,0,0,.7);color:var(--ambar2);font-weight:800;font-size:15px;cursor:pointer;opacity:0;transition:opacity .3s}
+  body.mexeu #soFotos{opacity:1}
+  body.so-fotos #fotos{position:fixed;inset:0;z-index:4;border:0;border-radius:0;box-shadow:none}
   #diag{position:absolute;left:8px;right:8px;bottom:8px;z-index:4;display:none;background:rgba(0,0,0,.85);color:#ffd36b;
     font:12px/1.35 Consolas,monospace;padding:8px 10px;border-radius:10px;max-height:45%;overflow:auto}
 
@@ -106,7 +111,7 @@
     <div id="cont"><small id="contRot"></small><span id="contTxt"></span></div>
   </header>
 
-  <div id="fotos"><div class="slideshow" id="show"></div><div id="diag"></div><button id="som" type="button" title="Ligar ou desligar o som dos vídeos (tecla S)">🔇 Som dos vídeos</button></div>
+  <div id="fotos"><div class="slideshow" id="show"></div><div id="diag"></div><button id="soFotos" type="button" title="Mostrar só as fotos, em tela cheia (tecla F ou dois cliques na foto)">⛶ Só fotos</button><button id="som" type="button" title="Ligar ou desligar o som dos vídeos (tecla S)">🔇 Som dos vídeos</button></div>
 
   <div id="recado">
     <small>📝 MURAL DO BALCÃO</small>
@@ -136,7 +141,7 @@
   <input id="senha" type="password" class="campo" autocomplete="current-password">
   <button class="btn" type="submit">Ligar</button>
 </form>
-<div id="dicaJ">J = link da Jam · S = som · D = diagnóstico · A = abertura</div>
+<div id="dicaJ">F = só fotos · J = link da Jam · S = som · D = diagnóstico · A = abertura</div>
 
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script src="config.js"></script>
@@ -148,6 +153,26 @@
   manterLigada(); document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") manterLigada(); });
   let mouse; const esconder = () => { document.body.style.cursor = "default"; document.body.classList.add("mexeu"); clearTimeout(mouse); mouse = setTimeout(() => { document.body.style.cursor = "none"; document.body.classList.remove("mexeu"); }, 3000); };
   document.addEventListener("mousemove", esconder); esconder();
+
+  // ---------- Só fotos (tecla F, botão ou dois cliques na foto; Esc volta ao painel) ----------
+  const btnFotos = document.getElementById("soFotos");
+  function soFotos(on, telaCheia){
+    document.body.classList.toggle("so-fotos", on);
+    btnFotos.textContent = on ? "↩ Voltar ao painel" : "⛶ Só fotos";
+    try { localStorage.setItem("bdr_so_fotos", on ? "1" : ""); } catch(e){}
+    if (on && telaCheia && !document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+    if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  }
+  const alternarFotos = () => soFotos(!document.body.classList.contains("so-fotos"), true);
+  btnFotos.addEventListener("click", () => { btnFotos.blur(); alternarFotos(); });
+  document.getElementById("show").addEventListener("dblclick", alternarFotos);
+  document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement) soFotos(false); });
+  document.addEventListener("keydown", e => {
+    if (e.target.tagName === "INPUT" || e.ctrlKey || e.metaKey || e.repeat) return;
+    if (e.key.toLowerCase() === "f") alternarFotos();
+    else if (e.key === "Escape") soFotos(false);
+  });
+  try { if (localStorage.getItem("bdr_so_fotos")) soFotos(true); } catch(e){}   // recarregou a página: continua no modo escolhido
 
   // ---------- QR codes ----------
   const BASE = "https://brunocmarques10.github.io/bar-do-rildo/";
@@ -289,7 +314,7 @@
     iniciarMural(); iniciarAoVivo();
     const show = document.getElementById("show");
     const abrir = () => {
-      const ctl = BDR.slideshow(show, { segundos: 7, lado: 1200 });
+      const ctl = BDR.slideshow(show, { segundos: 7, lado: 1600 });
       const btn = document.getElementById("som");
       const pintar = on => { btn.textContent = on ? "🔊 Som ligado" : "🔇 Som dos vídeos"; btn.classList.toggle("on", on); };
       ctl.aoMudarSom = pintar;
