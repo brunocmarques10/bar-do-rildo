@@ -23,7 +23,7 @@ BDR.slideshow = function(el, { segundos = 8, lado = 1600 } = {}){
     temSom(){ return somLigado; }
   };
   const aviso = document.createElement("div"); aviso.className = "slide-aviso"; el.appendChild(aviso);
-  let frente = A, lista = [], fila = [], cache = new Map(), token = null, tokenAte = 0, blobAtual = null;
+  let frente = A, lista = [], fila = [], novas = [], vistos = null, cache = new Map(), token = null, tokenAte = 0, blobAtual = null;
 
   async function carregar(f){
     if (cache.has(f.id)) return cache.get(f.id);
@@ -38,6 +38,9 @@ BDR.slideshow = function(el, { segundos = 8, lado = 1600 } = {}){
     const r = await BDR.post({ acao:"fotosListar", senha:BDR.senha() });
     if (!r.ok) { aviso.textContent = r.erro === "senha" ? "Senha de admin incorreta." : "Erro: " + r.erro; return false; }
     lista = r.itens;
+    // Quem acabou de mandar fura a fila (na primeira carga nada é "novo")
+    if (vistos) novas.push(...lista.filter(f => !vistos.has(f.id)));
+    vistos = new Set([...(vistos || []), ...lista.map(f => f.id)]);
     aviso.textContent = lista.length ? "" : "Ainda não chegou nenhuma foto. 🍻";
     return true;
   }
@@ -105,8 +108,8 @@ BDR.slideshow = function(el, { segundos = 8, lado = 1600 } = {}){
 
   // Uma rodada: mostra o próximo item e diz quanto tempo esperar antes do seguinte
   async function proxima(){
-    if (!fila.length) fila = [...lista].sort(() => Math.random() - .5);
-    const f = fila.shift(); if (!f) return segundos * 1000;
+    if (!novas.length && !fila.length) fila = [...lista].sort(() => Math.random() - .5);
+    const f = novas.shift() || fila.shift(); if (!f) return segundos * 1000;
     try {
       if (eVideo(f) && (f.tamanho || 0) <= LIMITE_VIDEO) {
         try { await tocarVideo(f); return 500; }
@@ -132,7 +135,7 @@ BDR.slideshow = function(el, { segundos = 8, lado = 1600 } = {}){
     let ok = false; try { ok = await atualizarLista(); } catch(e){}
     if (!ok) { setTimeout(ciclo, 20000); return; }
     girar();
-    setInterval(() => atualizarLista().catch(() => {}), 60000);
+    setInterval(() => atualizarLista().catch(() => {}), 30000);
   })();
   return controle;
 };
