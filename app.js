@@ -106,9 +106,25 @@ BDR.slideshow = function(el, { segundos = 8, lado = 1600 } = {}){
     });
   }
 
+  // Hora do envio, que vem no começo do nome do arquivo (horário de Brasília); 0 se não tiver
+  function enviadaEm(f){
+    const m = String(f.nome || "").match(/^(\d{4}-\d{2}-\d{2})_(\d{2})-(\d{2})-(\d{2})/);
+    return m ? Date.parse(m[1] + "T" + m[2] + ":" + m[3] + ":" + m[4] + "-03:00") || 0 : 0;
+  }
+  // Ordem de cada rodada: primeiro as enviadas nas últimas 14 h, depois as antigas.
+  // Ao ligar o painel, as recentes vêm da mais nova para a mais velha; nas voltas seguintes, sorteadas.
+  let primeiraRodada = true;
+  function novaRodada(){
+    const corte = Date.now() - 14 * 36e5, sorteio = l => l.map(f => [Math.random(), f]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+    const recentes = lista.filter(f => enviadaEm(f) >= corte), antigas = lista.filter(f => enviadaEm(f) < corte);
+    const ordem = primeiraRodada ? recentes.sort((a, b) => enviadaEm(b) - enviadaEm(a)) : sorteio(recentes);
+    primeiraRodada = false;
+    return [...ordem, ...sorteio(antigas)];
+  }
+
   // Uma rodada: mostra o próximo item e diz quanto tempo esperar antes do seguinte
   async function proxima(){
-    if (!novas.length && !fila.length) fila = [...lista].sort(() => Math.random() - .5);
+    if (!novas.length && !fila.length) fila = novaRodada();
     const f = novas.shift() || fila.shift(); if (!f) return segundos * 1000;
     try {
       if (eVideo(f) && (f.tamanho || 0) <= LIMITE_VIDEO) {
