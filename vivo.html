@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Ao vivo na TV · Bar do Rildo</title>
+<link href="https://fonts.googleapis.com/css2?family=Rye&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
+<style>
+  .cartao .btn{display:block;text-align:center;text-decoration:none;margin-top:12px}
+  .passos{margin:14px 0 0 1.2em;line-height:1.6}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="topo"><img src="img/logo.png" alt=""><a href="index.html">← voltar</a></div>
+  <h1 class="titulo">Entre ao vivo na TV</h1>
+  <p class="info">Sua câmera aparece na TV do bar, na frente de todo mundo.</p>
+  <div class="cartao" id="pronto">
+    <a class="btn" id="selfie">🤳 Câmera da frente</a>
+    <a class="btn" id="tras">🎥 Câmera de trás</a>
+    <ol class="passos">
+      <li>Toque em uma das câmeras acima.</li>
+      <li>Permita o uso da câmera.</li>
+      <li>Toque no botão verde para começar.</li>
+      <li>Para sair, feche a página.</li>
+    </ol>
+    <p class="dica">Vai só a imagem, sem som. Um de cada vez: se der erro de "já em uso", espere o outro sair.</p>
+  </div>
+  <div class="cartao" id="semId" style="display:none"><p class="info">Aponte a câmera do celular para o QR "Entre ao vivo" que está na TV.</p></div>
+</main>
+<script>
+  // O número da transmissão vem do QR da TV (muda quando o admin aperta V); nunca fica gravado no site.
+  const s = new URLSearchParams(location.search).get("s") || "";
+  if (/^[A-Za-z0-9]{8,40}$/.test(s)) {
+    const link = lado => "https://vdo.ninja/?push=" + s + "&webcam&audiodevice=0&ln=pt-br&facing=" + lado;
+    document.getElementById("selfie").href = link("user");
+    document.getElementById("tras").href = link("rear");
+  } else {
+    document.getElementById("pronto").style.display = "none";
+    document.getElementById("semId").style.display = "";
+  }
+</script>
+</body>
+</html>

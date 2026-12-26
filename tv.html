@@ -69,6 +69,14 @@
   .qr b{display:block;color:var(--ambar2);font-size:clamp(.8rem,1.9vh,1.3rem);line-height:1.15}
   .qr span{display:block;color:var(--muted);font-size:clamp(.65rem,1.4vh,1rem);margin-top:.3vh}
 
+  /* Câmera ao vivo: cobre as fotos só enquanto alguém transmite */
+  #vivo{position:absolute;inset:0;z-index:2;background:#000;opacity:0;pointer-events:none;transition:opacity .5s}
+  #vivo.on{opacity:1}
+  #vivo iframe{width:100%;height:100%;border:0;pointer-events:none}
+  #vivo b{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:var(--vermelho);color:#fff;border-radius:999px;padding:6px 16px;font-size:clamp(.9rem,2vh,1.4rem)}
+  /* Com 3 QR codes na tela, cada um fica um pouco menor */
+  #qrs.tres .cx svg{width:11vh;height:11vh}
+
   /* Enquete na TV */
   #enqBox{flex:0 0 auto;display:none;flex-direction:column;gap:.8vh;background:rgba(0,0,0,.55);border:3px solid var(--vermelho);border-radius:18px;
     padding:1.2vh 1.2vw;box-shadow:0 0 26px rgba(227,27,35,.5)}
@@ -84,6 +92,8 @@
     #cab img{height:8vh}
     #recado{min-height:11vh}
     .qr .cx svg{width:11vh;height:11vh}
+    #qrs.tres .qr{flex-direction:column;justify-content:center;text-align:center;gap:.5vh}
+    #qrs.tres .qr span{display:none}
   }
   /* Tela larga: foto grande à esquerda; cabeçalho, mural e QR codes numa coluna à direita */
   @media (min-aspect-ratio:1/1){
@@ -129,7 +139,7 @@
     <div id="cont"><small id="contRot"></small><span id="contTxt"></span></div>
   </header>
 
-  <div id="fotos"><div class="slideshow" id="show"></div><div id="diag"></div><button id="cheia" type="button" title="Tela cheia (tecla F ou dois cliques na foto)">⛶ Tela cheia</button><button id="som" type="button" title="Ligar ou desligar o som dos vídeos (tecla S)">🔇 Som dos vídeos</button></div>
+  <div id="fotos"><div class="slideshow" id="show"></div><div id="vivo"><b>🔴 AO VIVO</b></div><div id="diag"></div><button id="cheia" type="button" title="Tela cheia (tecla F ou dois cliques na foto)">⛶ Tela cheia</button><button id="som" type="button" title="Ligar ou desligar o som dos vídeos (tecla S)">🔇 Som dos vídeos</button></div>
 
   <div id="recado">
     <small>📝 MURAL DO BALCÃO</small>
@@ -144,6 +154,7 @@
 
   <div id="qrs">
     <div class="qr" id="qrA"><div class="cx"></div><div><b></b><span></span></div></div>
+    <div class="qr" id="qrV" style="display:none"><div class="cx"></div><div><b></b><span></span></div></div>
     <div class="qr" id="qrB" style="display:none"><div class="cx"></div><div><b></b><span></span></div></div>
   </div>
 </main>
@@ -159,7 +170,7 @@
   <input id="senha" type="password" class="campo" autocomplete="current-password">
   <button class="btn" type="submit">Ligar</button>
 </form>
-<div id="dicaJ">F = tela cheia · J = link da Jam · S = som · D = diagnóstico · A = abertura</div>
+<div id="dicaJ">F = tela cheia · J = link da Jam · S = som · D = diagnóstico · A = abertura · V = derruba o ao vivo e troca o QR</div>
 
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script src="config.js"></script>
@@ -217,10 +228,11 @@
     if (estado.enquete) item = { t: "Vote agora!", s: estado.enquete.pergunta, u: ir("enquete.html") };
     else if (estado.albumAberto) item = { t: "Álbum da festa", s: "Baixe suas fotos e vídeos", u: ir("album.html") };
     else if (jamLink()) item = { t: "Escolha a música", s: "Entre na Jam", u: jamLink() };
-    if (!item) { qrB.style.display = "none"; qrB.dataset.u = ""; return; }
-    qrB.style.display = "";
+    if (!item) { qrB.style.display = "none"; qrB.dataset.u = ""; contarQR(); return; }
+    qrB.style.display = ""; contarQR();
     if (qrB.dataset.u !== item.u) pintarQR(qrB, item); else { qrB.querySelector("b").textContent = item.t; qrB.querySelector("span").textContent = item.s; }
   }
+  function contarQR(){ document.getElementById("qrs").classList.toggle("tres", [...document.querySelectorAll("#qrs .qr")].filter(q => q.style.display !== "none").length === 3); }
   function jam(){ pintarQRB(); }
   jam();
   setTimeout(() => { const d = document.getElementById("dicaJ"); if (d) d.style.display = "none"; }, 15000);   // some a dica depois de 15 s
@@ -232,6 +244,47 @@
     if (novo === null) return;
     try { localStorage.setItem("bdr_jam", novo.trim()); } catch(e){}
     jam();
+  });
+
+  // ---------- Câmera ao vivo (VDO.Ninja) ----------
+  // O número da transmissão é sorteado neste notebook: só quem lê o QR da TV consegue entrar.
+  const vivoBox = document.getElementById("vivo"), VDO = "https://vdo.ninja";
+  let vivoQuadro = null, vivoQuem = null, vivoSom = false, controleFotos = null;
+  function vivoId(novo){
+    let id = ""; try { id = localStorage.getItem("bdr_vivoid") || ""; } catch(e){}
+    if (novo || !id) {
+      id = "bdr" + [...crypto.getRandomValues(new Uint8Array(8))].map(n => n.toString(16).padStart(2, "0")).join("");
+      try { localStorage.setItem("bdr_vivoid", id); } catch(e){}
+    }
+    return id;
+  }
+  function mostrarVivo(quem){
+    vivoQuem = quem;
+    if (!vivoBox.classList.contains("on") && controleFotos) { vivoSom = controleFotos.temSom(); if (vivoSom) controleFotos.som(false); }
+    vivoBox.classList.add("on");
+  }
+  function esconderVivo(){
+    if (vivoBox.classList.contains("on") && vivoSom && controleFotos) controleFotos.som(true);
+    vivoQuem = null; vivoSom = false; vivoBox.classList.remove("on");
+  }
+  function ligarVivo(novo){
+    const id = vivoId(novo); esconderVivo();
+    if (vivoQuadro) vivoQuadro.remove();
+    vivoQuadro = document.createElement("iframe");
+    vivoQuadro.allow = "autoplay"; vivoQuadro.tabIndex = -1;
+    vivoQuadro.src = VDO + "/?view=" + id + "&cleanoutput&noaudio";
+    vivoBox.prepend(vivoQuadro);
+    const q = document.getElementById("qrV"); q.style.display = "";
+    pintarQR(q, { t: "Entre ao vivo", s: "Sua câmera aqui na TV", u: BASE + "vivo.html?s=" + id }); contarQR();
+  }
+  window.addEventListener("message", e => {
+    if (!vivoQuadro || e.origin !== VDO || e.source !== vivoQuadro.contentWindow || !e.data) return;
+    const d = e.data;
+    if (d.action === "new-video-track-added") mostrarVivo(d.UUID);
+    else if (d.action === "view-connection" && d.value === false && d.UUID === vivoQuem) esconderVivo();
+  });
+  document.addEventListener("keydown", e => {
+    if (e.key.toLowerCase() === "v" && e.target.tagName !== "INPUT" && !e.ctrlKey && !e.metaKey && !e.repeat && vivoQuadro) ligarVivo(true);
   });
 
   // ---------- Contagem ----------
@@ -323,10 +376,10 @@
   // ---------- Início ----------
   const iniciar = () => {
     document.getElementById("pede").style.display = "none";
-    iniciarMural(); iniciarAoVivo();
+    iniciarMural(); iniciarAoVivo(); ligarVivo(false);
     const show = document.getElementById("show");
     const abrir = () => {
-      const ctl = BDR.slideshow(show, { segundos: 7, lado: 1600 });
+      const ctl = BDR.slideshow(show, { segundos: 7, lado: 1600 }); controleFotos = ctl;
       const btn = document.getElementById("som");
       const pintar = on => { btn.textContent = on ? "🔊 Som ligado" : "🔇 Som dos vídeos"; btn.classList.toggle("on", on); };
       ctl.aoMudarSom = pintar;
