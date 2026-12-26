@@ -47,11 +47,10 @@
   #som.on{background:var(--ambar);color:#1c120c}
   body.mexeu #som{opacity:1}
   #fotos{position:relative}
-  /* Modo "só fotos": a foto ocupa a tela inteira e o resto do painel some */
-  #soFotos{position:absolute;top:10px;left:10px;z-index:3;padding:8px 14px;border-radius:999px;border:2px solid var(--ambar);
+  /* Botão de tela cheia (o mural e os QR codes continuam na tela) */
+  #cheia{position:absolute;top:10px;left:10px;z-index:3;padding:8px 14px;border-radius:999px;border:2px solid var(--ambar);
     background:rgba(0,0,0,.7);color:var(--ambar2);font-weight:800;font-size:15px;cursor:pointer;opacity:0;transition:opacity .3s}
-  body.mexeu #soFotos{opacity:1}
-  body.so-fotos #fotos{position:fixed;inset:0;z-index:4;border:0;border-radius:0;box-shadow:none}
+  body.mexeu #cheia{opacity:1}
   #diag{position:absolute;left:8px;right:8px;bottom:8px;z-index:4;display:none;background:rgba(0,0,0,.85);color:#ffd36b;
     font:12px/1.35 Consolas,monospace;padding:8px 10px;border-radius:10px;max-height:45%;overflow:auto}
 
@@ -79,6 +78,25 @@
   .enqLinha i{position:absolute;inset:0 auto 0 0;background:rgba(227,27,35,.55);transition:width .6s}
   .enqLinha span{position:relative;display:flex;justify-content:space-between;gap:8px}
   .enqLinha.venceu{outline:3px solid var(--ambar2);box-shadow:0 0 16px rgba(242,182,50,.6)}
+
+  /* Janela estreita (dividida com o Spotify): tudo empilhado, com cabeçalho, mural e QR menores para sobrar foto */
+  @media (max-aspect-ratio:1/1){
+    #cab img{height:8vh}
+    #recado{min-height:11vh}
+    .qr .cx svg{width:11vh;height:11vh}
+  }
+  /* Tela larga: foto grande à esquerda; cabeçalho, mural e QR codes numa coluna à direita */
+  @media (min-aspect-ratio:1/1){
+    #painel{display:grid;grid-template-columns:minmax(0,1fr) 23vw;grid-template-rows:auto minmax(0,1fr) auto;padding-top:2.4vh}
+    #fotos{grid-column:1;grid-row:1/-1}
+    #cab{grid-column:2;grid-row:1;flex-wrap:wrap;gap:.8vw;padding-top:0}
+    #cab>div:nth-child(2){flex:1;min-width:0}
+    #cont{flex-basis:100%;margin:0;text-align:center}
+    #recado,#enqBox{grid-column:2;grid-row:2;min-height:0;overflow:hidden}
+    #enqBox{justify-content:center}
+    #recadoTxt{-webkit-line-clamp:9}
+    #qrs{grid-column:2;grid-row:3;flex-direction:column;gap:1.2vh}
+  }
 
   /* Telão de abertura */
   #abertura{position:fixed;inset:0;z-index:9;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;
@@ -111,7 +129,7 @@
     <div id="cont"><small id="contRot"></small><span id="contTxt"></span></div>
   </header>
 
-  <div id="fotos"><div class="slideshow" id="show"></div><div id="diag"></div><button id="soFotos" type="button" title="Mostrar só as fotos, em tela cheia (tecla F ou dois cliques na foto)">⛶ Só fotos</button><button id="som" type="button" title="Ligar ou desligar o som dos vídeos (tecla S)">🔇 Som dos vídeos</button></div>
+  <div id="fotos"><div class="slideshow" id="show"></div><div id="diag"></div><button id="cheia" type="button" title="Tela cheia (tecla F ou dois cliques na foto)">⛶ Tela cheia</button><button id="som" type="button" title="Ligar ou desligar o som dos vídeos (tecla S)">🔇 Som dos vídeos</button></div>
 
   <div id="recado">
     <small>📝 MURAL DO BALCÃO</small>
@@ -141,7 +159,7 @@
   <input id="senha" type="password" class="campo" autocomplete="current-password">
   <button class="btn" type="submit">Ligar</button>
 </form>
-<div id="dicaJ">F = só fotos · J = link da Jam · S = som · D = diagnóstico · A = abertura</div>
+<div id="dicaJ">F = tela cheia · J = link da Jam · S = som · D = diagnóstico · A = abertura</div>
 
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script src="config.js"></script>
@@ -154,25 +172,19 @@
   let mouse; const esconder = () => { document.body.style.cursor = "default"; document.body.classList.add("mexeu"); clearTimeout(mouse); mouse = setTimeout(() => { document.body.style.cursor = "none"; document.body.classList.remove("mexeu"); }, 3000); };
   document.addEventListener("mousemove", esconder); esconder();
 
-  // ---------- Só fotos (tecla F, botão ou dois cliques na foto; Esc volta ao painel) ----------
-  const btnFotos = document.getElementById("soFotos");
-  function soFotos(on, telaCheia){
-    document.body.classList.toggle("so-fotos", on);
-    btnFotos.textContent = on ? "↩ Voltar ao painel" : "⛶ Só fotos";
-    try { localStorage.setItem("bdr_so_fotos", on ? "1" : ""); } catch(e){}
-    if (on && telaCheia && !document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
-    if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  // ---------- Tela cheia (tecla F, botão ou dois cliques na foto; Esc sai) ----------
+  const btnCheia = document.getElementById("cheia");
+  function alternarCheia(){
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
   }
-  const alternarFotos = () => soFotos(!document.body.classList.contains("so-fotos"), true);
-  btnFotos.addEventListener("click", () => { btnFotos.blur(); alternarFotos(); });
-  document.getElementById("show").addEventListener("dblclick", alternarFotos);
-  document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement) soFotos(false); });
+  btnCheia.addEventListener("click", () => { btnCheia.blur(); alternarCheia(); });
+  document.getElementById("show").addEventListener("dblclick", alternarCheia);
+  document.addEventListener("fullscreenchange", () => { btnCheia.textContent = document.fullscreenElement ? "↩ Sair da tela cheia" : "⛶ Tela cheia"; });
   document.addEventListener("keydown", e => {
     if (e.target.tagName === "INPUT" || e.ctrlKey || e.metaKey || e.repeat) return;
-    if (e.key.toLowerCase() === "f") alternarFotos();
-    else if (e.key === "Escape") soFotos(false);
+    if (e.key.toLowerCase() === "f") alternarCheia();
   });
-  try { if (localStorage.getItem("bdr_so_fotos")) soFotos(true); } catch(e){}   // recarregou a página: continua no modo escolhido
 
   // ---------- QR codes ----------
   const BASE = "https://brunocmarques10.github.io/bar-do-rildo/";
